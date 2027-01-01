@@ -40,6 +40,7 @@ td:last-child,th:last-child{text-align:right}
 .donuts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:560px){.donuts{grid-template-columns:1fr}}
 .donutBox{text-align:center}
+.donutBox svg{display:block;margin:0 auto;width:180px;height:180px;max-width:100%}
 .legend{text-align:left;font-size:13px;margin-top:6px}
 .legend div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #f2f5fa}
 .dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px}
@@ -114,14 +115,60 @@ footer{text-align:center;color:#72839c;font-size:12px;padding:10px}
 const PASSPHRASE = "yosshi2027";
 const DATA = {"profiles": {"world": {"asset": {"株式": 100}, "country": {"米国": 63, "日本": 5, "英国": 3.5, "カナダ": 3, "フランス": 2.6, "スイス": 2.5, "ドイツ": 2.2, "豪州": 2, "台湾": 2, "その他": 14.2}, "currency": {"米ドル": 63, "円": 5, "ユーロ": 8, "英ポンド": 3.5, "スイスフラン": 2.5, "カナダドル": 3, "豪ドル": 2, "台湾ドル": 2, "その他": 11}, "sector": {"情報技術": 25, "金融": 16, "ヘルスケア": 11, "一般消費財": 10, "資本財": 10, "通信": 8, "生活必需品": 6, "エネルギー": 4, "素材": 3, "公益": 2, "不動産": 2, "その他": 3}, "stocks": [["NVIDIA", 4.5], ["Apple", 4.0], ["Microsoft", 3.8], ["Amazon", 2.6], ["Alphabet", 2.2], ["Meta", 1.6], ["Broadcom", 1.5], ["TSMC", 1.4], ["Berkshire Hathaway", 1.2], ["JPMorgan", 1.0]], "dur": 0}, "sp500": {"asset": {"株式": 100}, "country": {"米国": 100}, "currency": {"米ドル": 100}, "sector": {"情報技術": 33, "金融": 13, "ヘルスケア": 11, "一般消費財": 10, "通信": 10, "資本財": 8, "生活必需品": 6, "エネルギー": 3, "公益": 2, "素材": 2, "不動産": 2}, "stocks": [["NVIDIA", 7.5], ["Apple", 6.5], ["Microsoft", 6.0], ["Amazon", 4.0], ["Alphabet", 3.5], ["Meta", 2.6], ["Broadcom", 2.4], ["Berkshire Hathaway", 1.7], ["JPMorgan", 1.5], ["Tesla", 1.4]], "dur": 0}, "nasdaq": {"asset": {"株式": 100}, "country": {"米国": 97, "その他": 3}, "currency": {"米ドル": 97, "その他": 3}, "sector": {"情報技術": 55, "通信": 16, "一般消費財": 14, "ヘルスケア": 5, "生活必需品": 4, "資本財": 3, "その他": 3}, "stocks": [["NVIDIA", 9], ["Apple", 8.5], ["Microsoft", 8], ["Amazon", 5.5], ["Broadcom", 5], ["Meta", 4.5], ["Alphabet", 4], ["Tesla", 3], ["Netflix", 2.5], ["Costco", 2]], "dur": 0}, "fang": {"asset": {"株式": 100}, "country": {"米国": 100}, "currency": {"米ドル": 100}, "sector": {"情報技術": 60, "通信": 20, "一般消費財": 20}, "stocks": [["Apple", 10], ["Microsoft", 10], ["NVIDIA", 10], ["Amazon", 10], ["Alphabet", 10], ["Meta", 10], ["Netflix", 10], ["Tesla", 10], ["Broadcom", 10], ["CrowdStrike", 10]], "dur": 0}, "sox": {"asset": {"株式": 100}, "country": {"米国": 85, "台湾": 8, "オランダ": 5, "その他": 2}, "currency": {"米ドル": 85, "台湾ドル": 8, "ユーロ": 5, "その他": 2}, "sector": {"情報技術": 100}, "stocks": [["NVIDIA", 9], ["Broadcom", 8], ["AMD", 7], ["TSMC", 7], ["ASML", 6], ["Applied Materials", 5], ["Micron", 5], ["Lam Research", 5], ["Marvell", 4], ["KLA", 4]], "dur": 0}, "india": {"asset": {"株式": 100}, "country": {"インド": 100}, "currency": {"インドルピー": 100}, "sector": {"金融": 30, "情報技術": 15, "エネルギー": 12, "一般消費財": 10, "生活必需品": 8, "素材": 8, "ヘルスケア": 6, "資本財": 6, "その他": 5}, "stocks": [["HDFC Bank", 8], ["Reliance Industries", 7], ["ICICI Bank", 6], ["Infosys", 5], ["TCS", 4], ["Bharti Airtel", 4], ["Larsen & Toubro", 3.5], ["SBI", 3], ["ITC", 3], ["Axis Bank", 2.5]], "dur": 0}, "schd": {"asset": {"株式": 100}, "country": {"米国": 100}, "currency": {"米ドル": 100}, "sector": {"金融": 20, "ヘルスケア": 18, "生活必需品": 14, "エネルギー": 12, "資本財": 12, "情報技術": 10, "通信": 6, "一般消費財": 5, "その他": 3}, "stocks": [["AbbVie", 4.5], ["Cisco", 4.2], ["Chevron", 4.0], ["PepsiCo", 3.8], ["Coca-Cola", 3.6], ["Merck", 3.5], ["Amgen", 3.4], ["Home Depot", 3.2], ["BlackRock", 3.0], ["Texas Instruments", 2.9]], "dur": 0}, "vym": {"asset": {"株式": 100}, "country": {"米国": 100}, "currency": {"米ドル": 100}, "sector": {"金融": 22, "ヘルスケア": 14, "生活必需品": 12, "資本財": 11, "エネルギー": 9, "情報技術": 9, "通信": 7, "公益": 6, "一般消費財": 5, "その他": 5}, "stocks": [["JPMorgan", 3.2], ["Broadcom", 2.8], ["Exxon Mobil", 2.4], ["Walmart", 2.2], ["Johnson & Johnson", 2.0], ["Procter & Gamble", 1.9], ["Home Depot", 1.8], ["Chevron", 1.7], ["Bank of America", 1.6], ["AbbVie", 1.5]], "dur": 0}, "invesco": {"asset": {"株式": 97, "現金等": 3}, "country": {"米国": 52, "英国": 8, "フランス": 7, "ドイツ": 5, "スイス": 5, "日本": 4, "カナダ": 4, "豪州": 3, "その他": 12}, "currency": {"米ドル": 52, "英ポンド": 8, "ユーロ": 15, "スイスフラン": 5, "円": 4, "カナダドル": 4, "豪ドル": 3, "その他": 9}, "sector": {"金融": 24, "情報技術": 18, "ヘルスケア": 14, "生活必需品": 12, "資本財": 10, "エネルギー": 7, "一般消費財": 6, "通信": 4, "素材": 3, "その他": 2}, "stocks": [["Microsoft", 4.5], ["Alphabet", 4.0], ["Berkshire Hathaway", 3.8], ["JPMorgan", 3.5], ["Visa", 3.2], ["Nestlé", 3.0], ["ASML", 2.8], ["Roche", 2.6], ["Shell", 2.4], ["Toyota", 2.2]], "dur": 0}, "fiveg": {"asset": {"株式": 98, "現金等": 2}, "country": {"米国": 68, "日本": 8, "台湾": 6, "韓国": 4, "スウェーデン": 3, "その他": 11}, "currency": {"米ドル": 68, "円": 8, "台湾ドル": 6, "韓国ウォン": 4, "その他": 14}, "sector": {"情報技術": 62, "通信": 24, "資本財": 8, "その他": 6}, "stocks": [["NVIDIA", 6], ["Broadcom", 5], ["Apple", 4.5], ["TSMC", 4], ["Ericsson", 3.5], ["Qualcomm", 3.5], ["Applied Materials", 3], ["東京エレクトロン", 2.8], ["Samsung Electronics", 2.6], ["Cisco", 2.4]], "dur": 0}, "blockchain": {"asset": {"株式": 98, "現金等": 2}, "country": {"米国": 72, "日本": 8, "カナダ": 6, "その他": 14}, "currency": {"米ドル": 72, "円": 8, "カナダドル": 6, "その他": 14}, "sector": {"情報技術": 45, "金融": 35, "通信": 10, "その他": 10}, "stocks": [["Coinbase", 7], ["MicroStrategy", 6], ["Block", 5], ["PayPal", 4.5], ["NVIDIA", 4], ["TSMC", 3.5], ["Galaxy Digital", 3], ["SBIホールディングス", 2.8], ["Marathon Digital", 2.5], ["Riot Platforms", 2.2]], "dur": 0}, "abgrowth": {"asset": {"株式": 97, "現金等": 3}, "country": {"米国": 95, "その他": 5}, "currency": {"米ドル": 95, "その他": 5}, "sector": {"情報技術": 42, "一般消費財": 18, "通信": 14, "ヘルスケア": 12, "金融": 6, "その他": 8}, "stocks": [["Microsoft", 8], ["NVIDIA", 7.5], ["Apple", 7], ["Amazon", 6], ["Alphabet", 5.5], ["Meta", 4.5], ["Broadcom", 4], ["Netflix", 3], ["ServiceNow", 2.8], ["Costco", 2.5]], "dur": 0}, "fidelity": {"asset": {"株式": 97, "現金等": 3}, "country": {"米国": 96, "その他": 4}, "currency": {"米ドル": 96, "その他": 4}, "sector": {"情報技術": 38, "金融": 14, "ヘルスケア": 12, "一般消費財": 11, "通信": 9, "資本財": 6, "その他": 10}, "stocks": [["Apple", 7], ["Microsoft", 6.5], ["NVIDIA", 6], ["Amazon", 5], ["Alphabet", 4.5], ["JPMorgan", 3.5], ["Meta", 3.2], ["Berkshire Hathaway", 3], ["Eli Lilly", 2.8], ["Walmart", 2.5]], "dur": 0}, "ai": {"asset": {"株式": 98, "現金等": 2}, "country": {"米国": 78, "台湾": 7, "日本": 4, "その他": 11}, "currency": {"米ドル": 78, "台湾ドル": 7, "円": 4, "その他": 11}, "sector": {"情報技術": 72, "通信": 14, "一般消費財": 8, "その他": 6}, "stocks": [["NVIDIA", 9], ["Microsoft", 7], ["Alphabet", 6], ["Amazon", 5.5], ["Meta", 5], ["Broadcom", 4.5], ["TSMC", 4], ["Oracle", 3.5], ["Palantir", 3], ["AMD", 2.8]], "dur": 0}, "nextgen": {"asset": {"株式": 97, "現金等": 3}, "country": {"米国": 100}, "currency": {"米ドル": 100}, "sector": {"情報技術": 40, "金融": 15, "ヘルスケア": 13, "一般消費財": 12, "通信": 8, "資本財": 6, "その他": 6}, "stocks": [["Apple", 6], ["Microsoft", 5.8], ["NVIDIA", 5.5], ["Amazon", 4.5], ["JPMorgan", 3.8], ["Alphabet", 3.6], ["Eli Lilly", 3.2], ["Walmart", 3.0], ["Visa", 2.8], ["UnitedHealth", 2.6]], "dur": 0}, "jpdiv": {"asset": {"株式": 98, "現金等": 2}, "country": {"日本": 100}, "currency": {"円": 100}, "sector": {"金融": 24, "資本財": 16, "情報技術": 12, "素材": 11, "エネルギー": 8, "通信": 7, "一般消費財": 7, "生活必需品": 5, "その他": 10}, "stocks": [["三菱UFJ FG", 4.5], ["三井住友FG", 4.0], ["トヨタ自動車", 3.8], ["日本たばこ産業", 3.2], ["みずほFG", 3.0], ["三菱商事", 2.8], ["伊藤忠商事", 2.6], ["KDDI", 2.4], ["三井物産", 2.3], ["ホンダ", 2.1]], "dur": 0}, "topix": {"asset": {"株式": 100}, "country": {"日本": 100}, "currency": {"円": 100}, "sector": {"資本財": 20, "情報技術": 15, "金融": 14, "一般消費財": 13, "素材": 8, "ヘルスケア": 7, "通信": 6, "生活必需品": 6, "その他": 11}, "stocks": [["トヨタ自動車", 3.8], ["三菱UFJ FG", 2.6], ["ソニーグループ", 2.2], ["日立製作所", 1.9], ["三井住友FG", 1.7], ["キーエンス", 1.6], ["東京エレクトロン", 1.5], ["任天堂", 1.4], ["リクルートHD", 1.3], ["三菱商事", 1.2]], "dur": 0}, "nikkei": {"asset": {"株式": 100}, "country": {"日本": 100}, "currency": {"円": 100}, "sector": {"情報技術": 32, "一般消費財": 18, "資本財": 16, "素材": 9, "ヘルスケア": 7, "金融": 6, "通信": 5, "その他": 7}, "stocks": [["ファーストリテイリング", 10], ["東京エレクトロン", 7], ["アドバンテスト", 6], ["ソフトバンクグループ", 5], ["信越化学工業", 3.5], ["キーエンス", 3.2], ["TDK", 3], ["テルモ", 2.6], ["ファナック", 2.4], ["リクルートHD", 2.2]], "dur": 0}, "jpactive": {"asset": {"株式": 92, "現金等": 8}, "country": {"日本": 95, "その他": 5}, "currency": {"円": 95, "その他": 5}, "sector": {"情報技術": 24, "資本財": 18, "一般消費財": 16, "金融": 10, "素材": 9, "ヘルスケア": 8, "その他": 15}, "stocks": [["キーエンス", 3.5], ["SMC", 3.2], ["日本電産(ニデック)", 3.0], ["東京エレクトロン", 2.8], ["リクルートHD", 2.6], ["ソニーグループ", 2.5], ["ダイキン工業", 2.3], ["信越化学工業", 2.2], ["村田製作所", 2.0], ["任天堂", 1.9]], "dur": 0}, "nissei4": {"asset": {"国内株式": 25, "外国株式": 25, "国内債券": 25, "外国債券": 25}, "country": {"日本": 50, "米国": 32, "欧州": 10, "その他": 8}, "currency": {"円": 50, "米ドル": 32, "ユーロ": 7, "英ポンド": 3, "その他": 8}, "sector": {"株式部分は分散": 50, "債券部分": 50}, "stocks": [["トヨタ自動車", 1.0], ["Apple", 1.1], ["Microsoft", 1.0], ["NVIDIA", 1.1], ["三菱UFJ FG", 0.7]], "dur": 6}, "eight": {"asset": {"株式": 50, "債券": 37.5, "リート": 12.5}, "country": {"日本": 37.5, "米国": 38, "欧州": 12, "新興国": 7, "その他": 5.5}, "currency": {"円": 37.5, "米ドル": 38, "ユーロ": 9, "その他": 15.5}, "sector": {"株式部分は分散": 50, "債券部分": 37.5, "リート部分": 12.5}, "stocks": [["Apple", 0.9], ["Microsoft", 0.85], ["NVIDIA", 0.9], ["トヨタ自動車", 0.6]], "dur": 6}, "developed": {"asset": {"株式": 100}, "country": {"米国": 72, "英国": 4.5, "フランス": 3.5, "カナダ": 3.5, "スイス": 3, "ドイツ": 2.8, "豪州": 2.2, "その他": 8.5}, "currency": {"米ドル": 72, "ユーロ": 9, "英ポンド": 4.5, "カナダドル": 3.5, "スイスフラン": 3, "豪ドル": 2.2, "その他": 5.8}, "sector": {"情報技術": 28, "金融": 16, "ヘルスケア": 12, "一般消費財": 10, "資本財": 10, "通信": 8, "生活必需品": 6, "その他": 10}, "stocks": [["NVIDIA", 5.2], ["Apple", 4.6], ["Microsoft", 4.3], ["Amazon", 3.0], ["Alphabet", 2.5], ["Meta", 1.8], ["Broadcom", 1.7], ["Berkshire Hathaway", 1.4]], "dur": 0}, "emerging": {"asset": {"株式": 100}, "country": {"台湾": 24, "中国": 22, "インド": 20, "韓国": 14, "ブラジル": 5, "その他": 15}, "currency": {"台湾ドル": 24, "人民元": 16, "インドルピー": 20, "韓国ウォン": 14, "香港ドル": 8, "その他": 18}, "sector": {"情報技術": 28, "金融": 22, "一般消費財": 14, "通信": 10, "素材": 8, "エネルギー": 6, "その他": 12}, "stocks": [["TSMC", 11], ["Tencent", 5.5], ["Alibaba", 4.5], ["Samsung Electronics", 4.2], ["HDFC Bank", 2.2], ["Reliance Industries", 2.0], ["PDD Holdings", 1.8], ["SK hynix", 1.6]], "dur": 0}, "bondworld": {"asset": {"債券": 100}, "country": {"米国": 42, "日本": 12, "中国": 8, "英国": 6, "フランス": 5, "ドイツ": 4, "イタリア": 4, "その他": 19}, "currency": {"米ドル": 42, "円": 12, "人民元": 8, "ユーロ": 16, "英ポンド": 6, "その他": 16}, "sector": {"国債中心": 100}, "stocks": [], "dur": 6.5}, "bondjp": {"asset": {"債券": 100}, "country": {"日本": 100}, "currency": {"円": 100}, "sector": {"国債中心": 100}, "stocks": [], "dur": 8}, "bondus": {"asset": {"債券": 100}, "country": {"米国": 100}, "currency": {"米ドル": 100}, "sector": {"国債・社債": 100}, "stocks": [], "dur": 6}, "bondem": {"asset": {"債券": 100}, "country": {"中国": 18, "インド": 12, "ブラジル": 9, "メキシコ": 8, "インドネシア": 7, "その他": 46}, "currency": {"人民元": 18, "インドルピー": 12, "ブラジルレアル": 9, "メキシコペソ": 8, "その他": 53}, "sector": {"国債中心": 100}, "stocks": [], "dur": 5}, "jreit": {"asset": {"リート": 100}, "country": {"日本": 100}, "currency": {"円": 100}, "sector": {"不動産": 100}, "stocks": [["日本ビルファンド", 8], ["ジャパンリアルエステイト", 7], ["日本プロロジスリート", 6], ["アドバンス・レジデンス", 5], ["野村不動産マスターファンド", 4.5], ["大和ハウスリート", 4]], "dur": 0}, "worldreit": {"asset": {"リート": 100}, "country": {"米国": 68, "日本": 9, "豪州": 6, "英国": 5, "その他": 12}, "currency": {"米ドル": 68, "円": 9, "豪ドル": 6, "英ポンド": 5, "その他": 12}, "sector": {"不動産": 100}, "stocks": [["Prologis", 7], ["American Tower", 5.5], ["Equinix", 5], ["Welltower", 4.5], ["Simon Property", 3.8], ["Digital Realty", 3.2]], "dur": 0}, "highdivworld": {"asset": {"株式": 98, "現金等": 2}, "country": {"米国": 55, "日本": 10, "英国": 6, "カナダ": 5, "フランス": 4, "その他": 20}, "currency": {"米ドル": 55, "円": 10, "英ポンド": 6, "カナダドル": 5, "ユーロ": 8, "その他": 16}, "sector": {"金融": 26, "ヘルスケア": 14, "生活必需品": 12, "エネルギー": 11, "資本財": 10, "通信": 8, "公益": 7, "その他": 12}, "stocks": [["JPMorgan", 2.8], ["Exxon Mobil", 2.4], ["Johnson & Johnson", 2.2], ["Procter & Gamble", 2.0], ["Chevron", 1.9], ["Walmart", 1.8], ["三菱UFJ FG", 1.6], ["HSBC", 1.5]], "dur": 0}, "wcm": {"asset": {"株式": 97, "現金等": 3}, "country": {"米国": 62, "欧州": 22, "日本": 5, "その他": 11}, "currency": {"米ドル": 62, "ユーロ": 16, "円": 5, "英ポンド": 4, "その他": 13}, "sector": {"情報技術": 30, "ヘルスケア": 20, "一般消費財": 16, "金融": 12, "資本財": 10, "その他": 12}, "stocks": [["Microsoft", 5], ["Novo Nordisk", 4.5], ["LVMH", 4.2], ["ASML", 4.0], ["Visa", 3.8], ["S&P Global", 3.5], ["Intuitive Surgical", 3.2], ["L'Oréal", 3.0]], "dur": 0}, "capital": {"asset": {"株式": 95, "現金等": 5}, "country": {"米国": 58, "欧州": 20, "日本": 7, "新興国": 8, "その他": 7}, "currency": {"米ドル": 58, "ユーロ": 14, "円": 7, "英ポンド": 4, "その他": 17}, "sector": {"情報技術": 26, "金融": 18, "ヘルスケア": 13, "一般消費財": 11, "資本財": 10, "通信": 8, "その他": 14}, "stocks": [["Microsoft", 4.2], ["Broadcom", 3.8], ["Eli Lilly", 3.4], ["Meta", 3.0], ["TSMC", 2.8], ["Amazon", 2.6], ["Novo Nordisk", 2.4], ["JPMorgan", 2.2]], "dur": 0}, "saison": {"asset": {"株式": 100}, "country": {"米国": 58, "欧州": 20, "日本": 9, "新興国": 8, "その他": 5}, "currency": {"米ドル": 58, "ユーロ": 14, "円": 9, "英ポンド": 4, "その他": 15}, "sector": {"情報技術": 27, "金融": 17, "ヘルスケア": 13, "一般消費財": 11, "資本財": 10, "通信": 8, "その他": 14}, "stocks": [["Microsoft", 4.0], ["Apple", 3.6], ["NVIDIA", 3.4], ["Alphabet", 2.8], ["Amazon", 2.6], ["Nestlé", 2.2], ["TSMC", 2.0], ["Toyota", 1.4]], "dur": 0}, "gold": {"asset": {"金": 100}, "country": {"その他": 100}, "currency": {"米ドル": 100}, "sector": {"コモディティ": 100}, "stocks": [], "dur": 0}, "cash": {"asset": {"現金等": 100}, "country": {"日本": 100}, "currency": {"円": 100}, "sector": {"現金": 100}, "stocks": [], "dur": 0}, "bondlike": {"asset": {"債券的資産": 100}, "country": {"日本": 100}, "currency": {"円": 100}, "sector": {"債券的資産": 100}, "stocks": [], "dur": 4}, "stockjp": {"asset": {"株式": 100}, "country": {"日本": 100}, "currency": {"円": 100}, "sector": {"個別銘柄": 100}, "stocks": [["保有する個別株", 100]], "dur": 0}, "stockus": {"asset": {"株式": 100}, "country": {"米国": 100}, "currency": {"米ドル": 100}, "sector": {"個別銘柄": 100}, "stocks": [["保有する個別株", 100]], "dur": 0}}, "funds": [{"name": "eMAXIS Slim 全世界株式（オール・カントリー）", "alias": "オルカン 全世界 ACWI", "fee": 0.05775, "p": "world"}, {"name": "SBI・全世界株式インデックス・ファンド", "alias": "雪だるま 全世界", "fee": 0.1022, "p": "world"}, {"name": "楽天・全世界株式インデックス・ファンド", "alias": "楽天VT 全世界", "fee": 0.212, "p": "world"}, {"name": "eMAXIS Slim 米国株式（S&P500）", "alias": "SP500 S&P500 米国", "fee": 0.09372, "p": "sp500"}, {"name": "SBI・S&P500インデックス・ファンド", "alias": "SP500 S&P500", "fee": 0.0938, "p": "sp500"}, {"name": "楽天・S&P500インデックス・ファンド", "alias": "楽天SP500 S&P500", "fee": 0.077, "p": "sp500"}, {"name": "eMAXIS NASDAQ100インデックス", "alias": "NASDAQ100 ナスダック", "fee": 0.2035, "p": "nasdaq"}, {"name": "iFreeNEXT NASDAQ100インデックス", "alias": "NASDAQ100 ナスダック", "fee": 0.495, "p": "nasdaq"}, {"name": "楽天・NASDAQ-100インデックス・ファンド", "alias": "NASDAQ100 ナスダック", "fee": 0.198, "p": "nasdaq"}, {"name": "iFreeNEXT FANG+インデックス", "alias": "FANG ファング", "fee": 0.7755, "p": "fang"}, {"name": "大和 FANG+（分配型）", "alias": "FANG ファング 分配", "fee": 0.7755, "p": "fang"}, {"name": "eMAXIS SOX指数（半導体）", "alias": "SOX 半導体", "fee": 0.44, "p": "sox"}, {"name": "iFreeNEXT インド株インデックス", "alias": "インド", "fee": 0.781, "p": "india"}, {"name": "SBI・iシェアーズ・インド株式", "alias": "インド", "fee": 0.4638, "p": "india"}, {"name": "SBI・SCHD（米国高配当株式）", "alias": "SCHD 高配当 米国", "fee": 0.1227, "p": "schd"}, {"name": "SBI・V・米国高配当株式（VYM）", "alias": "VYM 高配当 米国", "fee": 0.1038, "p": "vym"}, {"name": "インベスコ 世界厳選株式オープン（毎月決算型）", "alias": "インベスコ 毎月分配 世界厳選", "fee": 1.386, "p": "invesco"}, {"name": "インベスコ 世界厳選株式オープン（年1回決算型）", "alias": "インベスコ 世界厳選", "fee": 1.386, "p": "invesco"}, {"name": "次世代通信関連 世界株式戦略ファンド", "alias": "THE 5G 5G 次世代通信", "fee": 1.188, "p": "fiveg"}, {"name": "インベスコ 世界ブロックチェーン株式ファンド", "alias": "世カエル ブロックチェーン", "fee": 0.77, "p": "blockchain"}, {"name": "インベスコ 世界ブロックチェーン株式（予想分配金提示型）", "alias": "世カエル ブロックチェーン 予想分配", "fee": 0.77, "p": "blockchain"}, {"name": "AB・米国成長株投信 Dコース", "alias": "AB 米国成長 アライアンス", "fee": 1.727, "p": "abgrowth"}, {"name": "フィデリティ・米国優良株・ファンド", "alias": "フィデリティ 米国優良", "fee": 1.639, "p": "fidelity"}, {"name": "グローバルAIファンド", "alias": "AI グローバルAI", "fee": 1.925, "p": "ai"}, {"name": "eMAXIS Neo AIテクノロジー", "alias": "AI Neo", "fee": 0.792, "p": "ai"}, {"name": "次世代米国代表株ファンド", "alias": "次世代米国代表", "fee": 1.045, "p": "nextgen"}, {"name": "SBI日本高配当株式（分配）ファンド", "alias": "日本高配当 SBI", "fee": 0.099, "p": "jpdiv"}, {"name": "eMAXIS Slim 国内株式（TOPIX）", "alias": "TOPIX トピックス 日本株", "fee": 0.143, "p": "topix"}, {"name": "eMAXIS Slim 国内株式（日経平均）", "alias": "日経225 日経平均", "fee": 0.143, "p": "nikkei"}, {"name": "ひふみプラス", "alias": "ひふみ 日本株アクティブ", "fee": 1.078, "p": "jpactive"}, {"name": "ニッセイ4資産均等バランス", "alias": "4資産 ニッセイ バランス", "fee": 0.154, "p": "nissei4"}, {"name": "eMAXIS Slim バランス（8資産均等型）", "alias": "8資産 バランス", "fee": 0.143, "p": "eight"}, {"name": "iFree 8資産バランス", "alias": "8資産 バランス", "fee": 0.242, "p": "eight"}, {"name": "eMAXIS Slim 先進国株式インデックス", "alias": "先進国株式", "fee": 0.09889, "p": "developed"}, {"name": "ニッセイ外国株式インデックス", "alias": "外国株式 先進国", "fee": 0.1023, "p": "developed"}, {"name": "たわらノーロード 先進国株式", "alias": "先進国株式 たわら", "fee": 0.09889, "p": "developed"}, {"name": "eMAXIS Slim 新興国株式インデックス", "alias": "新興国株式", "fee": 0.1518, "p": "emerging"}, {"name": "eMAXIS Slim 全世界債券インデックス", "alias": "全世界債券 債券", "fee": 0.154, "p": "bondworld"}, {"name": "eMAXIS Slim 先進国債券インデックス", "alias": "先進国債券 債券", "fee": 0.154, "p": "bondworld"}, {"name": "eMAXIS Slim 国内債券インデックス", "alias": "国内債券 日本債券", "fee": 0.132, "p": "bondjp"}, {"name": "SBI・iシェアーズ・米国総合債券", "alias": "米国債券 債券", "fee": 0.0938, "p": "bondus"}, {"name": "eMAXIS Slim 新興国債券インデックス", "alias": "新興国債券 債券", "fee": 0.187, "p": "bondem"}, {"name": "eMAXIS Slim 国内リートインデックス", "alias": "J-REIT 国内リート 不動産", "fee": 0.187, "p": "jreit"}, {"name": "eMAXIS Slim 先進国リートインデックス", "alias": "先進国リート REIT 不動産", "fee": 0.22, "p": "worldreit"}, {"name": "楽天・全米株式インデックス・ファンド", "alias": "楽天VTI 全米 VTI", "fee": 0.162, "p": "sp500"}, {"name": "SBI・V・全米株式インデックス・ファンド", "alias": "VTI 全米", "fee": 0.0938, "p": "sp500"}, {"name": "eMAXIS 高配当全世界株式（分配型）", "alias": "高配当全世界 eMAXIS", "fee": 0.55, "p": "highdivworld"}, {"name": "Tracers NASDAQ100（毎月分配型）", "alias": "Tracers NASDAQ100 毎月分配", "fee": 0.198, "p": "nasdaq"}, {"name": "WCM 世界成長株厳選ファンド", "alias": "WCM 世界成長", "fee": 1.705, "p": "wcm"}, {"name": "キャピタル世界株式ファンド", "alias": "キャピタル 世界株式", "fee": 1.507, "p": "capital"}, {"name": "セゾン資産形成の達人ファンド", "alias": "セゾン 達人", "fee": 1.35, "p": "saison"}, {"name": "eMAXIS Slim ゴールド", "alias": "ゴールド 金", "fee": 0.495, "p": "gold"}, {"name": "現金・預金", "alias": "現金 預金", "fee": 0, "p": "cash"}, {"name": "債券的資産（社債型種類株式など）", "alias": "94346 社債型 債券的", "fee": 0, "p": "bondlike"}, {"name": "個別株（日本）", "alias": "個別株 日本株", "fee": 0, "p": "stockjp"}, {"name": "個別株（米国）", "alias": "個別株 米国株", "fee": 0, "p": "stockus"}]};
 const PROFILES = DATA.profiles, FUNDS = DATA.funds;
+PROFILES.unknown = {asset:{"その他":100},country:{"その他":100},currency:{"その他":100},sector:{"その他":100},stocks:[],dur:0};
 const COLORS = ["#1b4f9c","#2f8fd0","#35b5a0","#f2b544","#e06c5a","#7a6fd0","#5aa65a","#c65a9e","#8a97a8","#4a5a75","#b08968","#6fc3df"];
-let holdings = JSON.parse(localStorage.getItem("pd_holdings")||"[]");
 let picked = null;
+// 旧版で保存された保有（プロファイルキーが現行データに無い・欠けている等）を修復する。
+// これをしないと集計から除外され、円グラフが空になってしまう。
+function inferProfile(name){
+  const exact = FUNDS.find(f=>f.name===name);
+  if(exact) return exact;
+  const rules = [
+    [/現金|預金/,"cash"],[/94346|社債型|債券的/,"bondlike"],
+    [/世カエル|ブロックチェーン/,"blockchain"],[/5G|次世代通信/,"fiveg"],
+    [/世界厳選|インベスコ/,"invesco"],[/オルカン|オール・カントリー|全世界株式/,"world"],
+    [/S&P|SP500/,"sp500"],[/NASDAQ|ナスダック/i,"nasdaq"],[/FANG/i,"fang"],
+    [/SCHD/,"schd"],[/VYM/,"vym"],[/高配当全世界/,"highdivworld"],
+    [/日本高配当/,"jpdiv"],[/TOPIX|トピックス/i,"topix"],[/日経/,"nikkei"],
+    [/4資産/,"nissei4"],[/8資産/,"eight"],[/先進国株式|外国株式/,"developed"],
+    [/新興国株式/,"emerging"],[/インド/,"india"],[/SOX|半導体/i,"sox"],
+    [/次世代米国/,"nextgen"],[/米国成長|AB・/,"abgrowth"],[/フィデリティ/,"fidelity"],
+    [/ひふみ/,"jpactive"],[/WCM/i,"wcm"],[/キャピタル/,"capital"],[/セゾン/,"saison"],
+    [/ゴールド/,"gold"],[/リート|REIT/i,"worldreit"],[/債券/,"bondworld"],
+    [/AI/,"ai"],[/米国高配当/,"vym"],[/個別株.*米|米国株/,"stockus"],[/個別株|日本株/,"stockjp"]
+  ];
+  for(const [re,p] of rules) if(re.test(name)) return {p:p,fee:0};
+  const byAlias = FUNDS.find(f=>f.alias.split(/\s+/).some(t=>t.length>=3 && name.includes(t)));
+  if(byAlias) return byAlias;
+  return {p:"unknown",fee:0};
+}
+function repairHoldings(list){
+  if(!Array.isArray(list)) return [];
+  return list.map(h=>{
+    if(!h || typeof h!=="object") return null;
+    const name = String(h.name||"保有資産");
+    const amount = Number(h.amount);
+    if(!isFinite(amount) || amount<=0) return null;
+    let p = h.p, fee = Number(h.fee);
+    if(!PROFILES[p]){
+      const inf = inferProfile(name);
+      p = inf.p;
+      if(!isFinite(fee) || fee===0) fee = inf.fee||0;
+    }
+    if(!isFinite(fee)) fee = 0;
+    return {name:name, amount:amount, fee:fee, p:p};
+  }).filter(Boolean);
+}
+let holdings = [];
+try{ holdings = repairHoldings(JSON.parse(localStorage.getItem("pd_holdings")||"[]")); }
+catch(e){ holdings = []; }
+try{ localStorage.setItem("pd_holdings", JSON.stringify(holdings)); }catch(e){}
 
 function unlock(){
   if(document.getElementById("pass").value===PASSPHRASE){
     localStorage.setItem("pd_unlocked","1");
     document.getElementById("gate").style.display="none";
+    render();
   }else{
     document.getElementById("err").textContent="合言葉が違います。";
   }
@@ -182,13 +229,13 @@ function sample(){
   document.getElementById("result").scrollIntoView({behavior:"smooth"});
 }
 
-function norm(obj){const t=Object.values(obj).reduce((a,b)=>a+b,0)||1;const o={};for(const k in obj)o[k]=obj[k]/t*100;return o;}
+function norm(obj){const t=Object.values(obj).reduce((a,b)=>a+(Number(b)||0),0)||1;const o={};for(const k in obj)o[k]=(Number(obj[k])||0)/t*100;return o;}
 function aggregate(key){
   const total=holdings.reduce((a,h)=>a+h.amount,0);
   const out={};
   holdings.forEach(h=>{
-    const prof=PROFILES[h.p]; if(!prof)return;
-    const comp=norm(prof[key]);
+    const prof=PROFILES[h.p]||PROFILES.unknown;
+    const comp=norm(prof[key]||{});
     for(const k in comp) out[k]=(out[k]||0)+comp[k]*h.amount/total;
   });
   return Object.entries(out).sort((a,b)=>b[1]-a[1]);
@@ -198,14 +245,37 @@ function bars(data){
   return data.slice(0,10).map((d,i)=>'<div class="bar-row"><span>'+d[0]+'</span><div class="bar"><i style="width:'+Math.min(100,d[1])+'%;background:'+COLORS[i%COLORS.length]+'"></i></div><span>'+d[1].toFixed(1)+'%</span></div>').join("");
 }
 function donut(title,data){
-  const R=70,C=2*Math.PI*R; let off=0,segs="";
-  data.forEach((d,i)=>{
-    const len=d[1]/100*C;
-    segs+='<circle cx="90" cy="90" r="'+R+'" fill="none" stroke="'+COLORS[i%COLORS.length]+'" stroke-width="34" stroke-dasharray="'+Math.max(0,len-1.5)+' '+C+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 90 90)"/>';
-    off+=len;
+  // 0以下・NaNを除き、合計が100未満なら「その他」で補って必ず円を描く
+  let rows=(data||[]).filter(d=>isFinite(d[1])&&d[1]>0.01).map(d=>[d[0],d[1]]);
+  const sum=rows.reduce((a,d)=>a+d[1],0);
+  if(!rows.length) rows=[["データなし",100]];
+  else if(sum<99.5) rows.push(["その他",100-sum]);
+  const total=rows.reduce((a,d)=>a+d[1],0);
+  rows=rows.map(d=>[d[0],d[1]/total*100]);
+  const cx=90,cy=90,Ro=84,Ri=50;
+  const polar=(r,deg)=>{const a=(deg-90)*Math.PI/180;return (cx+r*Math.cos(a)).toFixed(2)+" "+(cy+r*Math.sin(a)).toFixed(2);};
+  let angle=0,segs="";
+  // 背景トラック（データが少なくても円の輪郭が見える）
+  segs+='<circle cx="90" cy="90" r="67" fill="none" stroke="#edf1f7" stroke-width="34"/>';
+  rows.forEach((d,i)=>{
+    const sweep=d[1]/100*360;
+    const color=COLORS[i%COLORS.length];
+    if(d[1]>=99.99){
+      segs+='<circle cx="90" cy="90" r="67" fill="none" stroke="'+color+'" stroke-width="34"/>';
+    }else{
+      const gap=rows.length>1?Math.min(1.2,sweep*0.15):0;
+      const a0=angle+gap/2, a1=angle+sweep-gap/2;
+      const large=(a1-a0)>180?1:0;
+      segs+='<path d="M '+polar(Ro,a0)+' A '+Ro+' '+Ro+' 0 '+large+' 1 '+polar(Ro,a1)
+        +' L '+polar(Ri,a1)+' A '+Ri+' '+Ri+' 0 '+large+' 0 '+polar(Ri,a0)+' Z" fill="'+color+'"/>';
+    }
+    angle+=sweep;
   });
-  const legend=data.slice(0,8).map((d,i)=>'<div><span><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span>'+d[0]+'</span><b>'+d[1].toFixed(1)+'%</b></div>').join("");
-  return '<div class="donutBox"><h3>'+title+'</h3><svg width="180" height="180" viewBox="0 0 180 180">'+segs+'</svg><div class="legend">'+legend+'</div></div>';
+  const top=rows[0];
+  segs+='<text x="90" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#5a6a82">'+top[0]+'</text>'
+      +'<text x="90" y="108" text-anchor="middle" font-size="19" font-weight="800" fill="#0d2149">'+top[1].toFixed(1)+'%</text>';
+  const legend=rows.slice(0,8).map((d,i)=>'<div><span><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span>'+d[0]+'</span><b>'+d[1].toFixed(1)+'%</b></div>').join("");
+  return '<div class="donutBox"><h3>'+title+'</h3><svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="'+title+' 円グラフ">'+segs+'</svg><div class="legend">'+legend+'</div></div>';
 }
 function subScore(data,idealMax){
   if(!data.length)return 0;
