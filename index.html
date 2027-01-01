@@ -210,15 +210,22 @@ if(localStorage.getItem("pd_unlocked")==="1") document.getElementById("gate").st
 const searchEl=document.getElementById("search"), listEl=document.getElementById("fundList"), pickedEl=document.getElementById("picked");
 function showList(q){
   q=(q||"").trim().toLowerCase();
-  const hits=FUNDS.filter(f=>!q||f.name.toLowerCase().includes(q)||f.alias.toLowerCase().includes(q));
-  let html=hits.map(f=>'<div onclick="pick(\''+f.name.replace(/'/g,"\\'")+'\')">'+f.name+'<small>信託報酬 年'+f.fee+'%（概算）</small></div>').join("");
-  html+='<div onclick="pickCustom()">＋ リストにないファンドを自由入力<small>資産クラスだけの概算になります</small></div>';
+  let hits=FUNDS.filter(f=>!q||f.name.toLowerCase().includes(q)||f.alias.toLowerCase().includes(q));
+  // 空欄のときは人気順（登録順）の先頭だけ出し、長くなりすぎないようにする
+  if(!q) hits=hits.slice(0,15);
+  // スマホではタップ時にキーボードが閉じる動きでclickが届かないことがあるため、
+  // pointerdown（指が触れた瞬間）で選択を確定させる。clickは念のための予備。
+  let html=hits.map(f=>'<div onpointerdown="pick(\''+f.name.replace(/'/g,"\\'")+'\');return false;" onclick="pick(\''+f.name.replace(/'/g,"\\'")+'\')">'+f.name+'<small>信託報酬 年'+f.fee+'%（概算）</small></div>').join("");
+  if(!q) html+='<div class="note" style="cursor:default">人気ファンドを表示中。名前や愛称を入力すると絞り込めます</div>';
+  html+='<div onpointerdown="pickCustom();return false;" onclick="pickCustom()">＋ リストにないファンドを自由入力<small>資産クラスだけの概算になります</small></div>';
   listEl.innerHTML=html||'<div>見つかりませんでした</div>';
   listEl.style.display="block";
 }
 searchEl.addEventListener("focus",()=>showList(searchEl.value));
-searchEl.addEventListener("input",()=>showList(searchEl.value));
-document.addEventListener("click",e=>{if(!listEl.contains(e.target)&&e.target!==searchEl)listEl.style.display="none";});
+// すでにフォーカスがある状態でタップしても候補が出るようにする
+searchEl.addEventListener("click",()=>showList(searchEl.value));
+searchEl.addEventListener("input",()=>{picked=null;pickedEl.style.display="none";showList(searchEl.value);});
+document.addEventListener("pointerdown",e=>{if(!listEl.contains(e.target)&&e.target!==searchEl)listEl.style.display="none";});
 function pick(name){
   picked=FUNDS.find(f=>f.name===name);
   document.getElementById("customBox").style.display="none";
@@ -254,7 +261,10 @@ function addHolding(){
   pickedEl.style.display="none";
   pickedEl.textContent="";
   listEl.style.display="none";
-  searchEl.focus();
+  // スマホで自動フォーカスするとキーボードが開き、候補タップが
+  // キーボードを閉じる動作に吸われて選択できないことがあるため、
+  // 自動フォーカスはせず、キーボードを閉じて次のタップで候補を出す。
+  if(document.activeElement) document.activeElement.blur();
 }
 function delHolding(i){holdings.splice(i,1);save();render();}
 function clearAll(){if(confirm("保有を全部消しますか？")){holdings=[];save();render();}}
