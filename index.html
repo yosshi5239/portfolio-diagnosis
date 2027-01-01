@@ -66,6 +66,25 @@ footer{text-align:center;color:#72839c;font-size:12px;padding:10px}
 .advice .concern li::marker{color:#d99a16;font-weight:800}
 .advice .action li::marker{color:#1b4f9c;font-weight:800}
 .adviceTitle{font-size:17px;font-weight:800;color:#0d2149;margin:0 0 4px}
+.allocGuide{border:1px solid #cfdef3;border-radius:14px;padding:14px;margin-top:14px;background:#fbfdff}
+.allocGuide h3{margin-top:0}
+.allocHead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.allocBadge{background:#e8eef7;color:#1b4f9c;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.allocRow{border-top:1px solid #edf1f7;padding:10px 8px;border-radius:10px}
+.allocRow:first-of-type{border-top:none}
+.allocRow.diffLarge{background:#fff3f0;box-shadow:inset 4px 0 0 #d95f43}
+.allocRow.diffMid{background:#fffaf0;box-shadow:inset 4px 0 0 #d99a16}
+.allocName{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}
+.allocName b{color:#0d2149}
+.allocDiff{font-size:12px;font-weight:800;color:#5a6a82;white-space:nowrap}
+.diffLarge .allocDiff{color:#c0392b}.diffMid .allocDiff{color:#a96f00}
+.allocBarRow{display:grid;grid-template-columns:38px 1fr 58px;gap:7px;align-items:center;font-size:12px;color:#5a6a82;margin:4px 0}
+.allocBar{height:13px;background:#edf1f7;border-radius:7px;overflow:hidden}
+.allocBar i{display:block;height:100%;border-radius:7px}
+.allocBar.target{background:#fff;border:1px solid #c9d3e2}
+.allocBar.target i{opacity:.34;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.75) 0 5px,transparent 5px 10px)}
+.allocMove{background:#f4f8ff;border-radius:10px;padding:11px 12px;font-size:14px;line-height:1.75;margin-top:10px}
+.allocPrompt{background:#fff8ec;border:1px dashed #d99a16;border-radius:12px;padding:13px;font-size:14px;line-height:1.75;margin-top:14px;color:#5c4510}
 </style>
 </head>
 <body>
@@ -113,7 +132,7 @@ footer{text-align:center;color:#72839c;font-size:12px;padding:10px}
 
 <div class="card">
 <h2>任意：年代と目的</h2>
-<p class="note">選ぶと、株式比率の目安との比較がプロのアドバイスに反映されます。選ばなくても診断できます。</p>
+<p class="note">両方選ぶと、年代・目的に応じた資産割合の目安と現在の割合を比較でき、プロのアドバイスにも反映されます。選ばなくても診断できます。</p>
 <div class="row">
 <div><label>年代</label>
 <select id="ageSel" onchange="saveProfile()">
@@ -364,6 +383,78 @@ function equityBenchmark(age,purpose){
 function ageLabel(age){return {"30":"30代以下","40":"40代","50":"50代","60":"60代以上"}[age]||"";}
 function purposeLabel(p){return {"grow":"増やす","balanced":"守りながら増やす","draw":"取り崩し"}[p]||"";}
 
+// 年代・目的別の資産割合の目安（株式比率は equityBenchmark と一致させる）
+const ALLOCATION_TARGETS={
+  "30":{grow:{stock:90,bond:5,cash:5,other:0},balanced:{stock:80,bond:10,cash:5,other:5},draw:{stock:65,bond:20,cash:10,other:5}},
+  "40":{grow:{stock:80,bond:10,cash:5,other:5},balanced:{stock:70,bond:20,cash:5,other:5},draw:{stock:55,bond:30,cash:10,other:5}},
+  "50":{grow:{stock:70,bond:20,cash:5,other:5},balanced:{stock:60,bond:25,cash:15,other:0},draw:{stock:45,bond:35,cash:15,other:5}},
+  "60":{grow:{stock:60,bond:25,cash:10,other:5},balanced:{stock:50,bond:30,cash:15,other:5},draw:{stock:35,bond:35,cash:25,other:5}}
+};
+const ALLOCATION_CLASSES=[
+  {key:"stock",label:"株式",color:"#1b4f9c"},
+  {key:"bond",label:"債券",color:"#35b5a0"},
+  {key:"cash",label:"現金",color:"#f2b544"},
+  {key:"other",label:"その他（リート・金等）",color:"#7a6fd0"}
+];
+function currentAllocation(asset){
+  const out={stock:0,bond:0,cash:0,other:0};
+  (asset||[]).forEach(d=>{
+    const name=String(d[0]),value=Number(d[1])||0;
+    if(name.includes("株式"))out.stock+=value;
+    else if(name.includes("債券"))out.bond+=value; // 債券的資産も債券に含める
+    else if(name.includes("現金"))out.cash+=value;
+    else out.other+=value; // リート・金・その他
+  });
+  const sum=out.stock+out.bond+out.cash+out.other;
+  if(sum>0)Object.keys(out).forEach(k=>out[k]=out[k]/sum*100);
+  return out;
+}
+function allocationRationale(age,purpose,target){
+  const ageText={
+    "30":"運用期間が長く、下落から回復する時間を確保しやすいため株式を高めに置きます。",
+    "40":"まだ運用期間を確保できる一方、退職までの距離も意識し、株式を軸に債券のクッションを加えます。",
+    "50":"退職が視野に入るため、成長を狙いながら大きな下落で計画が崩れにくい配分を目安にします。",
+    "60":"取り崩し開始や収入変化に備え、値動きを抑える債券・現金を厚めに置きます。"
+  }[age]||"";
+  const purposeText={
+    grow:"目的が「増やす」ため、同じ年代の標準より株式を10ポイント高めにしています。",
+    balanced:"目的が「守りながら増やす」ため、株式・債券・現金のバランスを重視しています。",
+    draw:"目的が「取り崩し」のため、下落時に株式を売らなくて済むよう債券・現金を厚めにしています。"
+  }[purpose]||"";
+  return ageLabel(age)+"・"+purposeLabel(purpose)+"の目安は、株式"+target.stock+"%・債券"+target.bond+"%・現金"+target.cash+"%・その他"+target.other+"%です。"+ageText+purposeText;
+}
+function allocationGuideHtml(asset,total,age,purpose){
+  if(!age||!purpose){
+    const missing=!age&&!purpose?"年代と目的":(!age?"年代":"目的");
+    return '<div class="allocPrompt"><b>年代・目的別の資産割合の目安</b><br>上の「任意：年代と目的」で'+missing+'を選ぶと、株式・債券・現金・その他の目安と、現在の割合との差・金額換算がここに表示されます。</div>';
+  }
+  const target=ALLOCATION_TARGETS[age][purpose];
+  const current=currentAllocation(asset);
+  const rows=ALLOCATION_CLASSES.map(c=>{
+    const cur=current[c.key],tar=target[c.key],diff=cur-tar;
+    const amountDiff=(tar-cur)/100*total; // 万円。プラスは増やす、マイナスは減らす
+    const cls=Math.abs(diff)>=10?" diffLarge":(Math.abs(diff)>=5?" diffMid":"");
+    const diffText=(diff>=0?"+":"")+diff.toFixed(1)+"pt";
+    const moveText=Math.abs(amountDiff)<0.5?"目安どおり":"約"+fmt(Math.abs(amountDiff))+"万円"+(amountDiff>0?"増やす":"減らす")+"計算";
+    return '<div class="allocRow'+cls+'">'
+      +'<div class="allocName"><b>'+c.label+'</b><span class="allocDiff">現在−目安 '+diffText+'（'+moveText+'）</span></div>'
+      +'<div class="allocBarRow"><span>現在</span><div class="allocBar"><i style="width:'+Math.min(100,cur)+'%;background:'+c.color+'"></i></div><b>'+cur.toFixed(1)+'%</b></div>'
+      +'<div class="allocBarRow"><span>目安</span><div class="allocBar target"><i style="width:'+Math.min(100,tar)+'%;background-color:'+c.color+'"></i></div><b>'+tar.toFixed(0)+'%</b></div>'
+      +'</div>';
+  }).join("");
+  const moves=ALLOCATION_CLASSES.map(c=>({label:c.label,amount:(target[c.key]-current[c.key])/100*total}))
+    .filter(m=>Math.abs(m.amount)>=1)
+    .sort((a,b)=>Math.abs(b.amount)-Math.abs(a.amount));
+  const moveSummary=moves.length
+    ?"目安に近づけるなら、"+moves.map(m=>m.label+"を約"+fmt(Math.abs(m.amount))+"万円"+(m.amount>0?"増やす":"減らす")).join("、")+"計算です。売買で一度に合わせる必要はなく、今後の積立先の配分から少しずつ寄せる方法も検討の余地があります。"
+    :"現在の資産割合は目安におおむね沿っています。相場で比率はずれるため、年1回程度の点検が目安です。";
+  return '<div class="allocGuide"><div class="allocHead"><h3>年代・目的別の資産割合の目安</h3><span class="allocBadge">'+ageLabel(age)+'・'+purposeLabel(purpose)+'</span></div>'
+    +'<p class="note" style="margin-top:0">'+allocationRationale(age,purpose,target)+'</p>'
+    +rows
+    +'<div class="allocMove"><b>金額に直すと：</b>'+moveSummary+'</div>'
+    +'<p class="note">※債券的資産は債券に、リート・金などはその他に含めています。現金の目安は投資ポートフォリオ内の割合で、生活防衛資金や近い支出用の現金は別枠で確保する前提です。目安は一般的な配分例であり、収入・年金・住宅計画などで適正な割合は変わります。</p></div>';
+}
+
 // 診断数値からルールベースで「プロのアドバイス」を生成する
 function buildAdvice(c){
   const total=c.total,score=c.score,grade=c.grade;
@@ -562,7 +653,9 @@ function render(){
   const bondPct=asset.filter(d=>d[0].includes("債券")).reduce((a,d)=>a+d[1],0);
   if(bondPct<10&&eqPct>60)comments.push({t:"債券が"+bondPct.toFixed(0)+"%と少なめです。株価下落時のクッションは現金が担う形になっています。"});
 
-  const advice=buildAdvice({total:total,score:score,grade:grade,asset:asset,country:country,currency:currency,sector:sector,stocks:stocks,topStock:topStock,wFee:wFee,annualCost:annualCost,eqPct:eqPct,bondPct:bondPct,cashPct:cashPct,foreignPct:foreignPct,scen1:scen1,scen2:scen2,scen3:scen3,pairs:pairs,holdings:holdings,age:document.getElementById("ageSel").value,purpose:document.getElementById("purposeSel").value});
+  const age=document.getElementById("ageSel").value,purpose=document.getElementById("purposeSel").value;
+  const allocationHtml=allocationGuideHtml(asset,total,age,purpose);
+  const advice=buildAdvice({total:total,score:score,grade:grade,asset:asset,country:country,currency:currency,sector:sector,stocks:stocks,topStock:topStock,wFee:wFee,annualCost:annualCost,eqPct:eqPct,bondPct:bondPct,cashPct:cashPct,foreignPct:foreignPct,scen1:scen1,scen2:scen2,scen3:scen3,pairs:pairs,holdings:holdings,age:age,purpose:purpose});
   const adviceHtml='<div class="advice"><p class="adviceTitle">プロのアドバイス</p>'
   +'<h3>総評</h3><p>'+advice.summary+'</p>'
   +'<h3>良い点</h3><ul class="good">'+advice.goods.map(g=>'<li>'+g+'</li>').join("")+'</ul>'
@@ -583,6 +676,7 @@ function render(){
   +'<tr><td>業種の分散</td><td>'+sSector.toFixed(0)+' / 20</td></tr>'
   +'<tr><td>個別銘柄の分散</td><td>'+sStock.toFixed(0)+' / 20</td></tr></table></div>'
   +'<div class="donuts">'+donut("資産クラス別",asset)+donut("国別",country)+'</div>'
+  +allocationHtml
   +'<h3>通貨別</h3>'+bars(currency)
   +'<h3>業種別</h3>'+bars(sector)
   +'<h3>個別銘柄 上位10（ファンド経由の実質保有）</h3>'
