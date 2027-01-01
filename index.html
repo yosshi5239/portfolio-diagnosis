@@ -57,6 +57,15 @@ td:last-child,th:last-child{text-align:right}
 .err{color:#c0392b;font-size:13px;min-height:18px}
 .big{font-size:22px;font-weight:800;color:#0d2149}
 footer{text-align:center;color:#72839c;font-size:12px;padding:10px}
+.advice{background:linear-gradient(180deg,#f7faff,#fff);border:1px solid #cfdef3;border-radius:14px;padding:16px;margin-top:14px}
+.advice h3{margin-top:14px}.advice h3:first-child{margin-top:0}
+.advice p{font-size:14px;line-height:1.85;margin:6px 0}
+.advice ul,.advice ol{margin:6px 0;padding-left:22px}
+.advice li{font-size:14px;line-height:1.8;margin:5px 0}
+.advice .good li::marker{color:#2e9e6b}
+.advice .concern li::marker{color:#d99a16;font-weight:800}
+.advice .action li::marker{color:#1b4f9c;font-weight:800}
+.adviceTitle{font-size:17px;font-weight:800;color:#0d2149;margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -100,6 +109,28 @@ footer{text-align:center;color:#72839c;font-size:12px;padding:10px}
 <div class="card">
 <h2>2. 保有一覧</h2>
 <div id="holdings"><p class="note">まだ保有がありません。上のフォームから追加するか、「サンプルで試す」を押してください。</p></div>
+</div>
+
+<div class="card">
+<h2>任意：年代と目的</h2>
+<p class="note">選ぶと、株式比率の目安との比較がプロのアドバイスに反映されます。選ばなくても診断できます。</p>
+<div class="row">
+<div><label>年代</label>
+<select id="ageSel" onchange="saveProfile()">
+<option value="">選ばない</option>
+<option value="30">30代以下</option>
+<option value="40">40代</option>
+<option value="50">50代</option>
+<option value="60">60代以上</option>
+</select></div>
+<div><label>目的</label>
+<select id="purposeSel" onchange="saveProfile()">
+<option value="">選ばない</option>
+<option value="grow">増やす</option>
+<option value="balanced">守りながら増やす</option>
+<option value="draw">取り崩し</option>
+</select></div>
+</div>
 </div>
 
 <div id="result"></div>
@@ -285,6 +316,163 @@ function subScore(data,idealMax){
   return Math.max(0,Math.min(20,s));
 }
 
+// 年代・目的（任意入力）の保存と復元
+function saveProfile(){
+  try{
+    localStorage.setItem("pd_age",document.getElementById("ageSel").value);
+    localStorage.setItem("pd_purpose",document.getElementById("purposeSel").value);
+  }catch(e){}
+  render();
+}
+try{
+  document.getElementById("ageSel").value=localStorage.getItem("pd_age")||"";
+  document.getElementById("purposeSel").value=localStorage.getItem("pd_purpose")||"";
+}catch(e){}
+
+function pctWhere(data,word){
+  return data.filter(d=>d[0].includes(word)).reduce((a,d)=>a+d[1],0);
+}
+function equityBenchmark(age,purpose){
+  if(!age&&!purpose)return null;
+  let base;
+  if(age){base={"30":80,"40":70,"50":60,"60":50}[age];}
+  else{base={"grow":80,"balanced":60,"draw":40}[purpose];}
+  if(age&&purpose){
+    if(purpose==="grow")base+=10;
+    if(purpose==="draw")base-=15;
+  }
+  return Math.max(30,Math.min(90,base));
+}
+function ageLabel(age){return {"30":"30代以下","40":"40代","50":"50代","60":"60代以上"}[age]||"";}
+function purposeLabel(p){return {"grow":"増やす","balanced":"守りながら増やす","draw":"取り崩し"}[p]||"";}
+
+// 診断数値からルールベースで「プロのアドバイス」を生成する
+function buildAdvice(c){
+  const total=c.total,score=c.score,grade=c.grade;
+  const eq=c.eqPct,bond=c.bondPct,cash=c.cashPct,foreign=c.foreignPct;
+  const topCountry=c.country[0]||["-",0];
+  const realSectors=c.sector.filter(d=>!["現金","株式部分は分散","債券部分","リート部分","国債中心","国債・社債","債券的資産","個別銘柄","コモディティ","その他"].includes(d[0]));
+  const topSector=realSectors[0]||["-",0];
+  const topStockName=c.stocks.length?c.stocks[0][0]:"-",topStock=c.topStock;
+  const bench=equityBenchmark(c.age,c.purpose);
+  const cashAmt=total*cash/100;
+
+  // ①総評
+  const scoreWord=score>=85?"分散はかなり良好":score>=75?"分散は良好":score>=65?"分散はおおむね良好":score>=55?"分散はやや偏りあり":"分散は偏りが大きめ";
+  let feature;
+  if(eq>=85)feature="株式中心で成長を狙う攻めの構成";
+  else if(cash>=35)feature="現金を厚く持つ守りの構成";
+  else if(bond>=25)feature="債券を組み込んだバランス型の構成";
+  else if(eq>=60)feature="株式を軸に現金・債券で支える構成";
+  else feature="資産を分け合ったバランス型の構成";
+  const summary="分散スコア"+score+"点（"+grade+"）で、"+scoreWord+"です。最大の特徴は、"+feature+"で、国別では"+topCountry[0]+"が"+topCountry[1].toFixed(1)+"%を占める点です。"
+    +"株価が30%下がる場面では全体で約"+Math.abs(c.scen1).toFixed(1)+"%（約"+fmt(Math.abs(total*10000*c.scen1/100))+"円）の下落が目安になるため、その振れ幅を受け入れられるかが判断の軸になります。";
+  const summaryLine="総評："+feature+"（分散"+score+"点・"+grade+"、"+topCountry[0]+topCountry[1].toFixed(0)+"%）";
+
+  // ②良い点
+  const goods=[];
+  if(score>=75)goods.push("分散スコア"+score+"点と高く、国・通貨・業種の偏りが抑えられています。");
+  if(topCountry[1]<55)goods.push("国別最大の"+topCountry[0]+"でも"+topCountry[1].toFixed(1)+"%にとどまり、1つの国への依存が限られています。");
+  if(c.wFee<=0.3)goods.push("加重信託報酬が年"+c.wFee.toFixed(2)+"%と低く、長期のコスト負担が小さい構成です。");
+  else if(c.wFee<=0.6)goods.push("加重信託報酬は年"+c.wFee.toFixed(2)+"%で、アクティブファンドを含む構成としては抑えられている部類です。");
+  if(cash>=5&&cash<=30)goods.push("現金が"+cash.toFixed(1)+"%（約"+fmt(cashAmt)+"万円）あり、下落時の買い増しや急な支出に対応できる余力があります。");
+  if(bond>=15)goods.push("債券が"+bond.toFixed(1)+"%組み込まれており、株価下落時のクッションが期待できます。");
+  if(topStock>0&&topStock<3)goods.push("最大の個別銘柄（"+topStockName+"）でも全体の"+topStock.toFixed(1)+"%で、1社の決算に振り回されにくい水準です。");
+  if(foreign>=30&&foreign<=70)goods.push("外貨建て"+foreign.toFixed(1)+"%・円建て"+(100-foreign).toFixed(1)+"%と、通貨の偏りが中程度に収まっています。");
+  if(topSector[1]<30)goods.push("業種別最大の"+topSector[0]+"が"+topSector[1].toFixed(1)+"%で、特定業種への集中は避けられています。");
+  if(bench!==null&&Math.abs(eq-bench)<=10)goods.push("株式比率"+eq.toFixed(1)+"%は、"+(c.age?ageLabel(c.age):"")+(c.purpose?"・目的「"+purposeLabel(c.purpose)+"」":"")+"の目安（約"+bench+"%）に近く、年代・目的に合った配分です。");
+  if(goods.length<1)goods.push("保有ファンドの構成を数字で把握できていること自体が、感情に流されない運用の土台になります。");
+  if(goods.length<2)goods.push("目的がはっきりしたファンドで構成されており、見直しの軸を作りやすい状態です。");
+  const goodList=goods.slice(0,3);
+
+  // ③気になる点（優先順位順）と④次の一手の候補
+  const concerns=[],actions=[];
+  const add=(sev,concern,action)=>{concerns.push({sev:sev,t:concern});if(action)actions.push({sev:sev,t:action});};
+
+  if(bench!==null&&eq-bench>12){
+    const shift=total*(eq-bench)/100;
+    add(90,"株式比率"+eq.toFixed(1)+"%は、"+(c.age?ageLabel(c.age):"")+(c.purpose?"・目的「"+purposeLabel(c.purpose)+"」":"")+"の目安（約"+bench+"%）より"+(eq-bench).toFixed(0)+"ポイント高めです。株価-30%で全体約"+Math.abs(c.scen1).toFixed(1)+"%の下落が見込まれます。",
+      "株式を目安の約"+bench+"%に近づけるなら、約"+fmt(shift)+"万円分を債券・現金側へ移す計算になります。一度に売らず、まず今後の積立先を債券・バランス型に振り向ける方法が検討の余地があります。");
+  }else if(bench!==null&&bench-eq>15){
+    add(55,"株式比率"+eq.toFixed(1)+"%は目安（約"+bench+"%）より"+(bench-eq).toFixed(0)+"ポイント低めで、インフレに負けるリスクが相対的に高くなります。",
+      "現金・債券の一部（目安まで約"+fmt(total*(bench-eq)/100)+"万円）を、毎月の積立で少しずつ株式へ移す方法が検討の余地があります。");
+  }else if(eq>=90){
+    add(85,"株式が"+eq.toFixed(1)+"%とほぼ全てを占めています。株価-30%の場面では全体で約"+Math.abs(c.scen1).toFixed(1)+"%（約"+fmt(Math.abs(total*10000*c.scen1/100))+"円）の下落が目安です。",
+      "次の積立は株式以外（債券・バランス型・現金）に回し、株式比率を80%台以下へ少しずつ下げる方法が検討の余地があります。");
+  }
+
+  if(topCountry[1]>=65){
+    add(80,"国別では"+topCountry[0]+"が"+topCountry[1].toFixed(1)+"%と集中しています。"+topCountry[0]+"の景気後退や株価調整の影響を強く受けます。",
+      topCountry[0]+"比率を55%程度まで下げる目安として、今後の積立（例：次の約"+fmt(total*0.1)+"万円分）は日本株・債券など"+topCountry[0]+"以外へ振り向ける方法が検討の余地があります。");
+  }
+
+  if(foreign>=75){
+    add(70,"外貨建てが"+foreign.toFixed(1)+"%と高く、円高10%で全体が約"+Math.abs(c.scen2).toFixed(1)+"%（約"+fmt(Math.abs(total*10000*c.scen2/100))+"円）目減りする計算です。",
+      "円建て資産（日本株・国内債券・現金）の比率を2〜3割程度まで高めると、為替の振れが全体に与える影響を抑えられます。積立先の配分変更から始めるのが目安です。");
+  }
+
+  const hiFee=c.holdings.filter(h=>h.fee>=0.8).sort((a,b)=>b.fee*b.amount-a.fee*a.amount)[0];
+  if(c.wFee>=0.7&&hiFee){
+    const save=hiFee.amount*10000*(hiFee.fee-0.1)/100;
+    add(75,"加重信託報酬は年"+c.wFee.toFixed(2)+"%（年間約"+fmt(c.annualCost)+"円）と高めです。最大の要因は「"+hiFee.name+"」（年"+hiFee.fee.toFixed(2)+"%・約"+fmt(hiFee.amount)+"万円）です。",
+      "「"+hiFee.name+"」の一部を低コストのインデックスファンド（全世界株式やS&P500など信託報酬年0.1%前後）へ乗り換えると、仮に全額なら年約"+fmt(save)+"円のコスト削減が目安になります。ただし課税口座では売却時の税金、NISA枠の扱いも含めて検討してください。");
+  }else if(c.wFee>=0.45){
+    add(45,"加重信託報酬は年"+c.wFee.toFixed(2)+"%（年間約"+fmt(c.annualCost)+"円）です。10年持つと単純計算で約"+(c.wFee*10).toFixed(1)+"%分の差になります。",
+      "信託報酬の高いファンドが、コストに見合う役割（分配金・独自の投資対象など）を果たしているか、年1回見直すのが目安です。");
+  }
+
+  const topPair=c.pairs[0];
+  if(topPair&&topPair.ov>=15){
+    add(65,"「"+topPair.a+"」と「"+topPair.b+"」は上位銘柄の重なりが約"+topPair.ov.toFixed(1)+"%あり、見た目の本数ほど分散できていません。",
+      "重なる2本は今後の積立をどちらか1本に絞り、浮いた分を債券や日本株など重ならない資産へ回す方法が検討の余地があります。");
+  }
+
+  if(topStock>=5){
+    add(60,"最大の個別銘柄は"+topStockName+"で全体の"+topStock.toFixed(1)+"%を占めます。1社の決算や不祥事で全体が数%動く水準です。",
+      topStockName+"を多く含むテーマ型ファンドの買い増しは控えめにし、新規資金は広く分散したファンドへ回すと集中度を下げられます。");
+  }
+
+  if(topSector[1]>=35){
+    add(58,"業種別では"+topSector[0]+"が"+topSector[1].toFixed(1)+"%と集中しています。その業種の逆風が全体に直結しやすい構成です。",
+      "次の積立は"+topSector[0]+"比率の低いファンド（高配当・バリュー・日本株など）を選ぶと、業種の偏りを少しずつ薄められます。");
+  }
+
+  if(cash>=35){
+    const months=cashAmt/25, excess=Math.max(0,cashAmt-300);
+    add(62,"現金が"+cash.toFixed(1)+"%（約"+fmt(cashAmt)+"万円）あります。生活費を月25万円と仮定すると約"+months.toFixed(0)+"か月分で、生活防衛資金の目安（6〜12か月分）を上回る水準です。",
+      excess>0?(c.purpose==="draw"?"取り崩し局面では現金の厚さは安心材料です。余る約"+fmt(excess)+"万円の一部を債券・バランス型へ移すと、インフレ目減りを抑えながら取り崩し原資を守る形が検討の余地があります。":"生活防衛資金として約300万円（12か月分）を残し、余る約"+fmt(excess)+"万円は月約"+fmt(excess/12)+"万円ずつ12か月に分けて積立へ回す方法が検討の余地があります。"):"現金は生活防衛資金の範囲内です。使い道（住宅・教育など）が決まっている分は、そのまま現金で持つのが目安です。");
+  }else if(cash<3&&eq>60){
+    add(66,"現金が"+cash.toFixed(1)+"%と薄く、株価下落時に生活費や買い増しのためにファンドを売らざるを得ない場面が想定されます。",
+      "まず現金比率を全体の5〜10%（約"+fmt(total*0.05)+"〜"+fmt(total*0.1)+"万円）まで積み上げることを優先するのが目安です。");
+  }
+
+  if(bond<5&&eq>70&&cash<35){
+    add(50,"債券が"+bond.toFixed(1)+"%と少なく、株価下落時のクッションは現金（"+cash.toFixed(1)+"%）だけが担う形です。金利+1%の影響は約"+Math.abs(c.scen3).toFixed(1)+"%と小さい反面、守りは薄めです。",
+      "債券・バランス型ファンドを全体の10〜15%（約"+fmt(total*0.1)+"〜"+fmt(total*0.15)+"万円）まで積み上げると、下落時の値動きを和らげる効果が期待できます。");
+  }
+
+  const topHolding=c.holdings.slice().sort((a,b)=>b.amount-a.amount)[0];
+  if(topHolding&&topHolding.amount/total>=0.6&&!["cash","nissei4","eight"].includes(topHolding.p)){
+    add(72,"「"+topHolding.name+"」1本で全体の"+(topHolding.amount/total*100).toFixed(1)+"%を占めています。そのファンドの運用方針変更や分配方針の変更の影響を大きく受けます。",
+      "新規資金は他の資産・ファンドへ回し、1本の比率を50%以下へ少しずつ下げる方法が検討の余地があります。");
+  }
+
+  concerns.sort((a,b)=>b.sev-a.sev);
+  actions.sort((a,b)=>b.sev-a.sev);
+  const concernList=concerns.slice(0,4).map(x=>x.t);
+  while(concernList.length<2)concernList.push("大きな偏りは見当たりませんが、比率は相場で自然にずれていくため、年1回の点検が目安になります。");
+
+  const actionList=actions.map(x=>x.t);
+  const fallbacks=[
+    "年1回、資産比率が目標から5ポイント以上ずれたら積立先の配分で戻す「リバランス」を習慣にすると、偏りの拡大を防げます。",
+    "NISAのつみたて投資枠・成長投資枠を使い切れているか確認し、課税口座の積立はNISA枠へ優先的に振り替えるのが目安です。",
+    "信託報酬と分配方針を年1回見直し、役割が重なるファンドがないか点検すると、構成をシンプルに保てます。"
+  ];
+  for(const f of fallbacks){if(actionList.length>=3)break;actionList.push(f);}
+
+  return {summary:summary,summaryLine:summaryLine,goods:goodList,concerns:concernList,actions:actionList.slice(0,3)};
+}
+
 function render(){
   const box=document.getElementById("holdings");
   const total=holdings.reduce((a,h)=>a+h.amount,0);
@@ -356,7 +544,15 @@ function render(){
   const bondPct=asset.filter(d=>d[0].includes("債券")).reduce((a,d)=>a+d[1],0);
   if(bondPct<10&&eqPct>60)comments.push({t:"債券が"+bondPct.toFixed(0)+"%と少なめです。株価下落時のクッションは現金が担う形になっています。"});
 
-  const shareText="【ポートフォリオ診断】\n合計 "+fmt(total)+"万円／分散スコア "+score+"点（"+grade+"）\n国別トップ："+(country[0]?country[0][0]+" "+country[0][1].toFixed(1)+"%":"-")+"\n外貨建て "+foreignPct.toFixed(1)+"%／加重信託報酬 年"+wFee.toFixed(2)+"%\n#投信予想ラボ #ポートフォリオ診断";
+  const advice=buildAdvice({total:total,score:score,grade:grade,asset:asset,country:country,currency:currency,sector:sector,stocks:stocks,topStock:topStock,wFee:wFee,annualCost:annualCost,eqPct:eqPct,bondPct:bondPct,cashPct:cashPct,foreignPct:foreignPct,scen1:scen1,scen2:scen2,scen3:scen3,pairs:pairs,holdings:holdings,age:document.getElementById("ageSel").value,purpose:document.getElementById("purposeSel").value});
+  const adviceHtml='<div class="advice"><p class="adviceTitle">プロのアドバイス</p>'
+  +'<h3>総評</h3><p>'+advice.summary+'</p>'
+  +'<h3>良い点</h3><ul class="good">'+advice.goods.map(g=>'<li>'+g+'</li>').join("")+'</ul>'
+  +'<h3>気になる点</h3><ol class="concern">'+advice.concerns.map(g=>'<li>'+g+'</li>').join("")+'</ol>'
+  +'<h3>次の一手</h3><ol class="action">'+advice.actions.map(g=>'<li>'+g+'</li>').join("")+'</ol>'
+  +'<p class="note">※このアドバイスは診断数値にもとづく一般的な目安で、投資助言ではありません。売買の判断はご自身の責任で行ってください。</p></div>';
+
+  const shareText="【ポートフォリオ診断】\n合計 "+fmt(total)+"万円／分散スコア "+score+"点（"+grade+"）\n"+advice.summaryLine+"\n国別トップ："+(country[0]?country[0][0]+" "+country[0][1].toFixed(1)+"%":"-")+"\n外貨建て "+foreignPct.toFixed(1)+"%／加重信託報酬 年"+wFee.toFixed(2)+"%\n#投信予想ラボ #ポートフォリオ診断";
   window._shareText=shareText;
 
   document.getElementById("result").innerHTML=
@@ -381,6 +577,7 @@ function render(){
   +'<div><span>円高 +10%</span><b>'+scen2.toFixed(1)+'%</b><span>約 '+fmt(total*10000*scen2/100)+'円</span></div>'
   +'<div><span>金利 +1%</span><b>'+scen3.toFixed(1)+'%</b><span>約 '+fmt(total*10000*scen3/100)+'円</span></div></div>'
   +'<h3>気づき</h3>'+comments.map(c=>'<div class="comment'+(c.w?' warn':'')+'">'+c.t+'</div>').join("")
+  +adviceHtml
   +'<div style="height:10px"></div><button class="sub2" onclick="copyShare()">結果をコピーしてシェア</button>'
   +'<p class="note">構成は2026年11月末〜12月時点の公開情報にもとづく概算です。</p>'
   +'</div>';
