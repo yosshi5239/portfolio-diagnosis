@@ -3,192 +3,327 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ポートフォリオ診断</title>
+<title>ポートフォリオ診断 | 投信予想ラボ</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f4f6f9;color:#16233a}
-.wrap{max-width:760px;margin:0 auto;padding:16px}
-h1{font-size:26px;margin:8px 0 4px}.sub{color:#5a6a82;font-size:14px;line-height:1.6}
-.card{background:#fff;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(20,40,80,.07)}
-input,select,button{font-size:16px;padding:11px;border-radius:10px;border:1px solid #c9d3e2;width:100%}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#eef2f8;color:#16233a}
+header{background:linear-gradient(135deg,#0d2149,#1b4f9c);color:#fff;padding:26px 16px 22px}
+header .in{max-width:820px;margin:0 auto}
+header h1{margin:0;font-size:28px;letter-spacing:.02em}
+header p{margin:8px 0 0;color:#c9d9f2;font-size:14px;line-height:1.7}
+.badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:2px 10px;font-size:12px;margin-bottom:10px}
+.wrap{max-width:820px;margin:0 auto;padding:16px 14px 40px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 3px 14px rgba(13,33,73,.09)}
+.card h2{margin:0 0 12px;font-size:18px;color:#0d2149}
+.card h3{margin:16px 0 8px;font-size:15px;color:#0d2149}
+input,select,button{font-size:16px;padding:12px;border-radius:11px;border:1px solid #c9d3e2;width:100%;background:#fff}
 button{background:#1b4f9c;color:#fff;border:none;font-weight:700;cursor:pointer}
+button:active{opacity:.85}
 button.sub2{background:#e8eef7;color:#1b4f9c}
 .row{display:flex;gap:8px}.row>*{flex:1}
-label{font-size:13px;color:#5a6a82;display:block;margin:10px 0 4px}
-.holding{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #edf1f7}
-.holding b{font-size:15px}.holding span{color:#5a6a82;font-size:13px}
-.del{width:auto;background:#fff;color:#c0392b;border:1px solid #ecc;padding:6px 10px;font-size:13px}
-.bar-row{display:grid;grid-template-columns:110px 1fr 52px;gap:8px;align-items:center;margin:7px 0;font-size:13px}
-.bar{height:14px;background:#edf1f7;border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:#2f6fd0;border-radius:7px}
-.score{font-size:56px;font-weight:800;line-height:1}.grade{font-size:20px;font-weight:800;color:#1b4f9c}
+label{font-size:13px;color:#5a6a82;display:block;margin:10px 0 4px;font-weight:600}
+#fundList{border:1px solid #c9d3e2;border-radius:11px;max-height:240px;overflow:auto;margin-top:6px;display:none}
+#fundList div{padding:11px 12px;border-bottom:1px solid #edf1f7;cursor:pointer;font-size:15px}
+#fundList div:hover,#fundList div.sel{background:#e8eef7}
+#fundList small{color:#72839c;display:block;font-size:12px}
+.picked{background:#eef4ff;border:1px solid #bcd2f5;border-radius:11px;padding:11px 12px;font-size:15px;font-weight:700;color:#0d2149;margin-top:8px;display:none}
+.holding{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #edf1f7;gap:8px}
+.holding b{font-size:15px}.holding span{color:#5a6a82;font-size:13px;white-space:nowrap}
+.del{width:auto;background:#fff;color:#c0392b;border:1px solid #ecc;padding:6px 10px;font-size:13px;flex:none}
+.bar-row{display:grid;grid-template-columns:118px 1fr 54px;gap:8px;align-items:center;margin:7px 0;font-size:13px}
+.bar{height:14px;background:#edf1f7;border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;border-radius:7px}
+.scoreWrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.score{font-size:64px;font-weight:800;line-height:1;color:#0d2149}
+.grade{font-size:22px;font-weight:800;color:#1b4f9c}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;border-bottom:1px solid #edf1f7;text-align:left}
 td:last-child,th:last-child{text-align:right}
-.note{font-size:12px;color:#72839c;line-height:1.7}
-#gate{position:fixed;inset:0;background:#10294f;display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
-#gate .box{background:#fff;border-radius:18px;padding:24px;max-width:380px;width:100%}
+.note{font-size:12px;color:#72839c;line-height:1.8}
+.donuts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.donuts{grid-template-columns:1fr}}
+.donutBox{text-align:center}
+.legend{text-align:left;font-size:13px;margin-top:6px}
+.legend div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #f2f5fa}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px}
+.comment{background:#f4f8ff;border-left:4px solid #1b4f9c;border-radius:0 10px 10px 0;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.7}
+.warn{background:#fff8ec;border-left-color:#d99a16}
+.scen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:560px){.scen{grid-template-columns:1fr}}
+.scen div{background:#f4f6fb;border-radius:12px;padding:12px;text-align:center}
+.scen b{font-size:20px;color:#c0392b}
+.scen span{display:block;font-size:12px;color:#5a6a82;margin-bottom:4px}
+#gate{position:fixed;inset:0;background:linear-gradient(150deg,#0d2149,#1b4f9c);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+#gate .box{background:#fff;border-radius:20px;padding:26px;max-width:390px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+#gate h1{margin:0 0 6px;font-size:24px;color:#0d2149}
 .err{color:#c0392b;font-size:13px;min-height:18px}
-.big{font-size:22px;font-weight:800}
+.big{font-size:22px;font-weight:800;color:#0d2149}
+footer{text-align:center;color:#72839c;font-size:12px;padding:10px}
 </style>
 </head>
 <body>
 <div id="gate"><div class="box">
 <h1>ポートフォリオ診断</h1>
-<p class="sub">合言葉を入力してください。</p>
+<p style="color:#5a6a82;font-size:14px;line-height:1.7">保有ファンドを入れると、国・通貨・資産・業種・個別銘柄の分散を100点満点で診断します。<br>合言葉を入力してください。</p>
 <input id="pass" type="password" placeholder="合言葉" autocomplete="off">
 <p class="err" id="err"></p>
 <button onclick="unlock()">開く</button>
 </div></div>
 
-<div class="wrap">
+<header><div class="in">
+<span class="badge">投信予想ラボ</span>
 <h1>ポートフォリオ診断</h1>
-<p class="sub">保有する投資信託と金額を入れると、国・通貨・資産・業種・個別銘柄の分散を100点満点で診断します。入力はこの端末の中だけに保存されます。</p>
+<p>保有する投資信託と金額を入れると、国・通貨・資産クラス・業種・個別銘柄の分散を100点満点で診断します。入力はこの端末の中だけに保存され、外部に送信されません。</p>
+</div></header>
 
+<div class="wrap">
 <div class="card">
-<h2>保有を追加</h2>
-<label>ファンド・資産</label>
-<select id="fund"></select>
+<h2>1. 保有を追加</h2>
+<label>ファンド名・愛称で検索（例：オルカン、5G、世カエル）</label>
+<input id="search" placeholder="ファンド名を入力" autocomplete="off">
+<div id="fundList"></div>
+<div class="picked" id="picked"></div>
 <div id="customBox" style="display:none">
 <label>名前（自由入力）</label><input id="customName" placeholder="例：◯◯ファンド">
 <label>資産クラス</label>
-<select id="customAsset"><option>株式</option><option>債券</option><option>現金</option><option>不動産</option><option>その他</option></select>
-<label>主な国・通貨</label>
-<select id="customCountry"><option value="日本|円">日本・円</option><option value="米国|ドル">米国・ドル</option><option value="その他|その他通貨">その他</option></select>
+<select id="customAsset"><option value="stockjp">株式（日本）</option><option value="stockus">株式（米国）</option><option value="world">株式（全世界）</option><option value="bondworld">債券</option><option value="worldreit">リート</option><option value="cash">現金</option></select>
 </div>
 <label>金額（万円）</label>
 <input id="amount" type="number" inputmode="decimal" placeholder="例：300">
-<p></p><button onclick="addHolding()">追加する</button>
+<div style="height:10px"></div>
+<button onclick="addHolding()">追加する</button>
+<div class="row" style="margin-top:8px">
+<button class="sub2" onclick="sample()">サンプルで試す</button>
+<button class="sub2" onclick="clearAll()">全部消す</button>
+</div>
+<p class="note">サンプル：オルカン300万円＋インベスコ世界厳選500万円＋現金200万円</p>
 </div>
 
-<div class="card"><h2>保有一覧</h2><div id="list"></div>
-<p class="big" id="total"></p></div>
+<div class="card">
+<h2>2. 保有一覧</h2>
+<div id="holdings"><p class="note">まだ保有がありません。上のフォームから追加するか、「サンプルで試す」を押してください。</p></div>
+</div>
 
 <div id="result"></div>
 
-<div class="card"><p class="note">
-※ファンド構成は2026年11月末〜12月時点の公開情報（月次レポート等）をもとにした概算です。実際の構成とは異なる場合があります。自由入力の資産は資産クラスと主な国・通貨だけの概算として扱います。<br>
-※本ページは情報提供を目的としたもので、投資助言ではありません。投資の判断はご自身の責任で行ってください。分配金や将来の成果を保証するものではありません。
-</p></div>
+<div class="card">
+<p class="note">※ファンド構成は2026年11月末〜12月時点の公開情報（運用会社の月次レポート等）をもとにした概算です。実際の構成とは異なる場合があります。自由入力の資産は資産クラスだけの概算として扱います。<br>
+※本ページは情報提供を目的としたもので、投資助言ではありません。投資の判断はご自身の責任で行ってください。分配金や将来の成果を保証するものではありません。</p>
 </div>
+</div>
+<footer>ポートフォリオ診断 by 投信予想ラボ</footer>
 
 <script>
-// ===== 合言葉はここを変更してください =====
 const PASSPHRASE = "yosshi2027";
-// =====================================
+const DATA = {"profiles": {"world": {"asset": {"株式": 100}, "country": {"米国": 63, "日本": 5, "英国": 3.5, "カナダ": 3, "フランス": 2.6, "スイス": 2.5, "ドイツ": 2.2, "豪州": 2, "台湾": 2, "その他": 14.2}, "currency": {"米ドル": 63, "円": 5, "ユーロ": 8, "英ポンド": 3.5, "スイスフラン": 2.5, "カナダドル": 3, "豪ドル": 2, "台湾ドル": 2, "その他": 11}, "sector": {"情報技術": 25, "金融": 16, "ヘルスケア": 11, "一般消費財": 10, "資本財": 10, "通信": 8, "生活必需品": 6, "エネルギー": 4, "素材": 3, "公益": 2, "不動産": 2, "その他": 3}, "stocks": [["NVIDIA", 4.5], ["Apple", 4.0], ["Microsoft", 3.8], ["Amazon", 2.6], ["Alphabet", 2.2], ["Meta", 1.6], ["Broadcom", 1.5], ["TSMC", 1.4], ["Berkshire Hathaway", 1.2], ["JPMorgan", 1.0]], "dur": 0}, "sp500": {"asset": {"株式": 100}, "country": {"米国": 100}, "currency": {"米ドル": 100}, "sector": {"情報技術": 33, "金融": 13, "ヘルスケア": 11, "一般消費財": 10, "通信": 10, "資本財": 8, "生活必需品": 6, "エネルギー": 3, "公益": 2, "素材": 2, "不動産": 2}, "stocks": [["NVIDIA", 7.5], ["Apple", 6.5], ["Microsoft", 6.0], ["Amazon", 4.0], ["Alphabet", 3.5], ["Meta", 2.6], ["Broadcom", 2.4], ["Berkshire Hathaway", 1.7], ["JPMorgan", 1.5], ["Tesla", 1.4]], "dur": 0}, "nasdaq": {"asset": {"株式": 100}, "country": {"米国": 97, "その他": 3}, "currency": {"米ドル": 97, "その他": 3}, "sector": {"情報技術": 55, "通信": 16, "一般消費財": 14, "ヘルスケア": 5, "生活必需品": 4, "資本財": 3, "その他": 3}, "stocks": [["NVIDIA", 9], ["Apple", 8.5], ["Microsoft", 8], ["Amazon", 5.5], ["Broadcom", 5], ["Meta", 4.5], ["Alphabet", 4], ["Tesla", 3], ["Netflix", 2.5], ["Costco", 2]], "dur": 0}, "fang": {"asset": {"株式": 100}, "country": {"米国": 100}, "currency": {"米ドル": 100}, "sector": {"情報技術": 60, "通信": 20, "一般消費財": 20}, "stocks": [["Apple", 10], ["Microsoft", 10], ["NVIDIA", 10], ["Amazon", 10], ["Alphabet", 10], ["Meta", 10], ["Netflix", 10], ["Tesla", 10], ["Broadcom", 10], ["CrowdStrike", 10]], "dur": 0}, "sox": {"asset": {"株式": 100}, "country": {"米国": 85, "台湾": 8, "オランダ": 5, "その他": 2}, "currency": {"米ドル": 85, "台湾ドル": 8, "ユーロ": 5, "その他": 2}, "sector": {"情報技術": 100}, "stocks": [["NVIDIA", 9], ["Broadcom", 8], ["AMD", 7], ["TSMC", 7], ["ASML", 6], ["Applied Materials", 5], ["Micron", 5], ["Lam Research", 5], ["Marvell", 4], ["KLA", 4]], "dur": 0}, "india": {"asset": {"株式": 100}, "country": {"インド": 100}, "currency": {"インドルピー": 100}, "sector": {"金融": 30, "情報技術": 15, "エネルギー": 12, "一般消費財": 10, "生活必需品": 8, "素材": 8, "ヘルスケア": 6, "資本財": 6, "その他": 5}, "stocks": [["HDFC Bank", 8], ["Reliance Industries", 7], ["ICICI Bank", 6], ["Infosys", 5], ["TCS", 4], ["Bharti Airtel", 4], ["Larsen & Toubro", 3.5], ["SBI", 3], ["ITC", 3], ["Axis Bank", 2.5]], "dur": 0}, "schd": {"asset": {"株式": 100}, "country": {"米国": 100}, "currency": {"米ドル": 100}, "sector": {"金融": 20, "ヘルスケア": 18, "生活必需品": 14, "エネルギー": 12, "資本財": 12, "情報技術": 10, "通信": 6, "一般消費財": 5, "その他": 3}, "stocks": [["AbbVie", 4.5], ["Cisco", 4.2], ["Chevron", 4.0], ["PepsiCo", 3.8], ["Coca-Cola", 3.6], ["Merck", 3.5], ["Amgen", 3.4], ["Home Depot", 3.2], ["BlackRock", 3.0], ["Texas Instruments", 2.9]], "dur": 0}, "vym": {"asset": {"株式": 100}, "country": {"米国": 100}, "currency": {"米ドル": 100}, "sector": {"金融": 22, "ヘルスケア": 14, "生活必需品": 12, "資本財": 11, "エネルギー": 9, "情報技術": 9, "通信": 7, "公益": 6, "一般消費財": 5, "その他": 5}, "stocks": [["JPMorgan", 3.2], ["Broadcom", 2.8], ["Exxon Mobil", 2.4], ["Walmart", 2.2], ["Johnson & Johnson", 2.0], ["Procter & Gamble", 1.9], ["Home Depot", 1.8], ["Chevron", 1.7], ["Bank of America", 1.6], ["AbbVie", 1.5]], "dur": 0}, "invesco": {"asset": {"株式": 97, "現金等": 3}, "country": {"米国": 52, "英国": 8, "フランス": 7, "ドイツ": 5, "スイス": 5, "日本": 4, "カナダ": 4, "豪州": 3, "その他": 12}, "currency": {"米ドル": 52, "英ポンド": 8, "ユーロ": 15, "スイスフラン": 5, "円": 4, "カナダドル": 4, "豪ドル": 3, "その他": 9}, "sector": {"金融": 24, "情報技術": 18, "ヘルスケア": 14, "生活必需品": 12, "資本財": 10, "エネルギー": 7, "一般消費財": 6, "通信": 4, "素材": 3, "その他": 2}, "stocks": [["Microsoft", 4.5], ["Alphabet", 4.0], ["Berkshire Hathaway", 3.8], ["JPMorgan", 3.5], ["Visa", 3.2], ["Nestlé", 3.0], ["ASML", 2.8], ["Roche", 2.6], ["Shell", 2.4], ["Toyota", 2.2]], "dur": 0}, "fiveg": {"asset": {"株式": 98, "現金等": 2}, "country": {"米国": 68, "日本": 8, "台湾": 6, "韓国": 4, "スウェーデン": 3, "その他": 11}, "currency": {"米ドル": 68, "円": 8, "台湾ドル": 6, "韓国ウォン": 4, "その他": 14}, "sector": {"情報技術": 62, "通信": 24, "資本財": 8, "その他": 6}, "stocks": [["NVIDIA", 6], ["Broadcom", 5], ["Apple", 4.5], ["TSMC", 4], ["Ericsson", 3.5], ["Qualcomm", 3.5], ["Applied Materials", 3], ["東京エレクトロン", 2.8], ["Samsung Electronics", 2.6], ["Cisco", 2.4]], "dur": 0}, "blockchain": {"asset": {"株式": 98, "現金等": 2}, "country": {"米国": 72, "日本": 8, "カナダ": 6, "その他": 14}, "currency": {"米ドル": 72, "円": 8, "カナダドル": 6, "その他": 14}, "sector": {"情報技術": 45, "金融": 35, "通信": 10, "その他": 10}, "stocks": [["Coinbase", 7], ["MicroStrategy", 6], ["Block", 5], ["PayPal", 4.5], ["NVIDIA", 4], ["TSMC", 3.5], ["Galaxy Digital", 3], ["SBIホールディングス", 2.8], ["Marathon Digital", 2.5], ["Riot Platforms", 2.2]], "dur": 0}, "abgrowth": {"asset": {"株式": 97, "現金等": 3}, "country": {"米国": 95, "その他": 5}, "currency": {"米ドル": 95, "その他": 5}, "sector": {"情報技術": 42, "一般消費財": 18, "通信": 14, "ヘルスケア": 12, "金融": 6, "その他": 8}, "stocks": [["Microsoft", 8], ["NVIDIA", 7.5], ["Apple", 7], ["Amazon", 6], ["Alphabet", 5.5], ["Meta", 4.5], ["Broadcom", 4], ["Netflix", 3], ["ServiceNow", 2.8], ["Costco", 2.5]], "dur": 0}, "fidelity": {"asset": {"株式": 97, "現金等": 3}, "country": {"米国": 96, "その他": 4}, "currency": {"米ドル": 96, "その他": 4}, "sector": {"情報技術": 38, "金融": 14, "ヘルスケア": 12, "一般消費財": 11, "通信": 9, "資本財": 6, "その他": 10}, "stocks": [["Apple", 7], ["Microsoft", 6.5], ["NVIDIA", 6], ["Amazon", 5], ["Alphabet", 4.5], ["JPMorgan", 3.5], ["Meta", 3.2], ["Berkshire Hathaway", 3], ["Eli Lilly", 2.8], ["Walmart", 2.5]], "dur": 0}, "ai": {"asset": {"株式": 98, "現金等": 2}, "country": {"米国": 78, "台湾": 7, "日本": 4, "その他": 11}, "currency": {"米ドル": 78, "台湾ドル": 7, "円": 4, "その他": 11}, "sector": {"情報技術": 72, "通信": 14, "一般消費財": 8, "その他": 6}, "stocks": [["NVIDIA", 9], ["Microsoft", 7], ["Alphabet", 6], ["Amazon", 5.5], ["Meta", 5], ["Broadcom", 4.5], ["TSMC", 4], ["Oracle", 3.5], ["Palantir", 3], ["AMD", 2.8]], "dur": 0}, "nextgen": {"asset": {"株式": 97, "現金等": 3}, "country": {"米国": 100}, "currency": {"米ドル": 100}, "sector": {"情報技術": 40, "金融": 15, "ヘルスケア": 13, "一般消費財": 12, "通信": 8, "資本財": 6, "その他": 6}, "stocks": [["Apple", 6], ["Microsoft", 5.8], ["NVIDIA", 5.5], ["Amazon", 4.5], ["JPMorgan", 3.8], ["Alphabet", 3.6], ["Eli Lilly", 3.2], ["Walmart", 3.0], ["Visa", 2.8], ["UnitedHealth", 2.6]], "dur": 0}, "jpdiv": {"asset": {"株式": 98, "現金等": 2}, "country": {"日本": 100}, "currency": {"円": 100}, "sector": {"金融": 24, "資本財": 16, "情報技術": 12, "素材": 11, "エネルギー": 8, "通信": 7, "一般消費財": 7, "生活必需品": 5, "その他": 10}, "stocks": [["三菱UFJ FG", 4.5], ["三井住友FG", 4.0], ["トヨタ自動車", 3.8], ["日本たばこ産業", 3.2], ["みずほFG", 3.0], ["三菱商事", 2.8], ["伊藤忠商事", 2.6], ["KDDI", 2.4], ["三井物産", 2.3], ["ホンダ", 2.1]], "dur": 0}, "topix": {"asset": {"株式": 100}, "country": {"日本": 100}, "currency": {"円": 100}, "sector": {"資本財": 20, "情報技術": 15, "金融": 14, "一般消費財": 13, "素材": 8, "ヘルスケア": 7, "通信": 6, "生活必需品": 6, "その他": 11}, "stocks": [["トヨタ自動車", 3.8], ["三菱UFJ FG", 2.6], ["ソニーグループ", 2.2], ["日立製作所", 1.9], ["三井住友FG", 1.7], ["キーエンス", 1.6], ["東京エレクトロン", 1.5], ["任天堂", 1.4], ["リクルートHD", 1.3], ["三菱商事", 1.2]], "dur": 0}, "nikkei": {"asset": {"株式": 100}, "country": {"日本": 100}, "currency": {"円": 100}, "sector": {"情報技術": 32, "一般消費財": 18, "資本財": 16, "素材": 9, "ヘルスケア": 7, "金融": 6, "通信": 5, "その他": 7}, "stocks": [["ファーストリテイリング", 10], ["東京エレクトロン", 7], ["アドバンテスト", 6], ["ソフトバンクグループ", 5], ["信越化学工業", 3.5], ["キーエンス", 3.2], ["TDK", 3], ["テルモ", 2.6], ["ファナック", 2.4], ["リクルートHD", 2.2]], "dur": 0}, "jpactive": {"asset": {"株式": 92, "現金等": 8}, "country": {"日本": 95, "その他": 5}, "currency": {"円": 95, "その他": 5}, "sector": {"情報技術": 24, "資本財": 18, "一般消費財": 16, "金融": 10, "素材": 9, "ヘルスケア": 8, "その他": 15}, "stocks": [["キーエンス", 3.5], ["SMC", 3.2], ["日本電産(ニデック)", 3.0], ["東京エレクトロン", 2.8], ["リクルートHD", 2.6], ["ソニーグループ", 2.5], ["ダイキン工業", 2.3], ["信越化学工業", 2.2], ["村田製作所", 2.0], ["任天堂", 1.9]], "dur": 0}, "nissei4": {"asset": {"国内株式": 25, "外国株式": 25, "国内債券": 25, "外国債券": 25}, "country": {"日本": 50, "米国": 32, "欧州": 10, "その他": 8}, "currency": {"円": 50, "米ドル": 32, "ユーロ": 7, "英ポンド": 3, "その他": 8}, "sector": {"株式部分は分散": 50, "債券部分": 50}, "stocks": [["トヨタ自動車", 1.0], ["Apple", 1.1], ["Microsoft", 1.0], ["NVIDIA", 1.1], ["三菱UFJ FG", 0.7]], "dur": 6}, "eight": {"asset": {"株式": 50, "債券": 37.5, "リート": 12.5}, "country": {"日本": 37.5, "米国": 38, "欧州": 12, "新興国": 7, "その他": 5.5}, "currency": {"円": 37.5, "米ドル": 38, "ユーロ": 9, "その他": 15.5}, "sector": {"株式部分は分散": 50, "債券部分": 37.5, "リート部分": 12.5}, "stocks": [["Apple", 0.9], ["Microsoft", 0.85], ["NVIDIA", 0.9], ["トヨタ自動車", 0.6]], "dur": 6}, "developed": {"asset": {"株式": 100}, "country": {"米国": 72, "英国": 4.5, "フランス": 3.5, "カナダ": 3.5, "スイス": 3, "ドイツ": 2.8, "豪州": 2.2, "その他": 8.5}, "currency": {"米ドル": 72, "ユーロ": 9, "英ポンド": 4.5, "カナダドル": 3.5, "スイスフラン": 3, "豪ドル": 2.2, "その他": 5.8}, "sector": {"情報技術": 28, "金融": 16, "ヘルスケア": 12, "一般消費財": 10, "資本財": 10, "通信": 8, "生活必需品": 6, "その他": 10}, "stocks": [["NVIDIA", 5.2], ["Apple", 4.6], ["Microsoft", 4.3], ["Amazon", 3.0], ["Alphabet", 2.5], ["Meta", 1.8], ["Broadcom", 1.7], ["Berkshire Hathaway", 1.4]], "dur": 0}, "emerging": {"asset": {"株式": 100}, "country": {"台湾": 24, "中国": 22, "インド": 20, "韓国": 14, "ブラジル": 5, "その他": 15}, "currency": {"台湾ドル": 24, "人民元": 16, "インドルピー": 20, "韓国ウォン": 14, "香港ドル": 8, "その他": 18}, "sector": {"情報技術": 28, "金融": 22, "一般消費財": 14, "通信": 10, "素材": 8, "エネルギー": 6, "その他": 12}, "stocks": [["TSMC", 11], ["Tencent", 5.5], ["Alibaba", 4.5], ["Samsung Electronics", 4.2], ["HDFC Bank", 2.2], ["Reliance Industries", 2.0], ["PDD Holdings", 1.8], ["SK hynix", 1.6]], "dur": 0}, "bondworld": {"asset": {"債券": 100}, "country": {"米国": 42, "日本": 12, "中国": 8, "英国": 6, "フランス": 5, "ドイツ": 4, "イタリア": 4, "その他": 19}, "currency": {"米ドル": 42, "円": 12, "人民元": 8, "ユーロ": 16, "英ポンド": 6, "その他": 16}, "sector": {"国債中心": 100}, "stocks": [], "dur": 6.5}, "bondjp": {"asset": {"債券": 100}, "country": {"日本": 100}, "currency": {"円": 100}, "sector": {"国債中心": 100}, "stocks": [], "dur": 8}, "bondus": {"asset": {"債券": 100}, "country": {"米国": 100}, "currency": {"米ドル": 100}, "sector": {"国債・社債": 100}, "stocks": [], "dur": 6}, "bondem": {"asset": {"債券": 100}, "country": {"中国": 18, "インド": 12, "ブラジル": 9, "メキシコ": 8, "インドネシア": 7, "その他": 46}, "currency": {"人民元": 18, "インドルピー": 12, "ブラジルレアル": 9, "メキシコペソ": 8, "その他": 53}, "sector": {"国債中心": 100}, "stocks": [], "dur": 5}, "jreit": {"asset": {"リート": 100}, "country": {"日本": 100}, "currency": {"円": 100}, "sector": {"不動産": 100}, "stocks": [["日本ビルファンド", 8], ["ジャパンリアルエステイト", 7], ["日本プロロジスリート", 6], ["アドバンス・レジデンス", 5], ["野村不動産マスターファンド", 4.5], ["大和ハウスリート", 4]], "dur": 0}, "worldreit": {"asset": {"リート": 100}, "country": {"米国": 68, "日本": 9, "豪州": 6, "英国": 5, "その他": 12}, "currency": {"米ドル": 68, "円": 9, "豪ドル": 6, "英ポンド": 5, "その他": 12}, "sector": {"不動産": 100}, "stocks": [["Prologis", 7], ["American Tower", 5.5], ["Equinix", 5], ["Welltower", 4.5], ["Simon Property", 3.8], ["Digital Realty", 3.2]], "dur": 0}, "highdivworld": {"asset": {"株式": 98, "現金等": 2}, "country": {"米国": 55, "日本": 10, "英国": 6, "カナダ": 5, "フランス": 4, "その他": 20}, "currency": {"米ドル": 55, "円": 10, "英ポンド": 6, "カナダドル": 5, "ユーロ": 8, "その他": 16}, "sector": {"金融": 26, "ヘルスケア": 14, "生活必需品": 12, "エネルギー": 11, "資本財": 10, "通信": 8, "公益": 7, "その他": 12}, "stocks": [["JPMorgan", 2.8], ["Exxon Mobil", 2.4], ["Johnson & Johnson", 2.2], ["Procter & Gamble", 2.0], ["Chevron", 1.9], ["Walmart", 1.8], ["三菱UFJ FG", 1.6], ["HSBC", 1.5]], "dur": 0}, "wcm": {"asset": {"株式": 97, "現金等": 3}, "country": {"米国": 62, "欧州": 22, "日本": 5, "その他": 11}, "currency": {"米ドル": 62, "ユーロ": 16, "円": 5, "英ポンド": 4, "その他": 13}, "sector": {"情報技術": 30, "ヘルスケア": 20, "一般消費財": 16, "金融": 12, "資本財": 10, "その他": 12}, "stocks": [["Microsoft", 5], ["Novo Nordisk", 4.5], ["LVMH", 4.2], ["ASML", 4.0], ["Visa", 3.8], ["S&P Global", 3.5], ["Intuitive Surgical", 3.2], ["L'Oréal", 3.0]], "dur": 0}, "capital": {"asset": {"株式": 95, "現金等": 5}, "country": {"米国": 58, "欧州": 20, "日本": 7, "新興国": 8, "その他": 7}, "currency": {"米ドル": 58, "ユーロ": 14, "円": 7, "英ポンド": 4, "その他": 17}, "sector": {"情報技術": 26, "金融": 18, "ヘルスケア": 13, "一般消費財": 11, "資本財": 10, "通信": 8, "その他": 14}, "stocks": [["Microsoft", 4.2], ["Broadcom", 3.8], ["Eli Lilly", 3.4], ["Meta", 3.0], ["TSMC", 2.8], ["Amazon", 2.6], ["Novo Nordisk", 2.4], ["JPMorgan", 2.2]], "dur": 0}, "saison": {"asset": {"株式": 100}, "country": {"米国": 58, "欧州": 20, "日本": 9, "新興国": 8, "その他": 5}, "currency": {"米ドル": 58, "ユーロ": 14, "円": 9, "英ポンド": 4, "その他": 15}, "sector": {"情報技術": 27, "金融": 17, "ヘルスケア": 13, "一般消費財": 11, "資本財": 10, "通信": 8, "その他": 14}, "stocks": [["Microsoft", 4.0], ["Apple", 3.6], ["NVIDIA", 3.4], ["Alphabet", 2.8], ["Amazon", 2.6], ["Nestlé", 2.2], ["TSMC", 2.0], ["Toyota", 1.4]], "dur": 0}, "gold": {"asset": {"金": 100}, "country": {"その他": 100}, "currency": {"米ドル": 100}, "sector": {"コモディティ": 100}, "stocks": [], "dur": 0}, "cash": {"asset": {"現金等": 100}, "country": {"日本": 100}, "currency": {"円": 100}, "sector": {"現金": 100}, "stocks": [], "dur": 0}, "bondlike": {"asset": {"債券的資産": 100}, "country": {"日本": 100}, "currency": {"円": 100}, "sector": {"債券的資産": 100}, "stocks": [], "dur": 4}, "stockjp": {"asset": {"株式": 100}, "country": {"日本": 100}, "currency": {"円": 100}, "sector": {"個別銘柄": 100}, "stocks": [["保有する個別株", 100]], "dur": 0}, "stockus": {"asset": {"株式": 100}, "country": {"米国": 100}, "currency": {"米ドル": 100}, "sector": {"個別銘柄": 100}, "stocks": [["保有する個別株", 100]], "dur": 0}}, "funds": [{"name": "eMAXIS Slim 全世界株式（オール・カントリー）", "alias": "オルカン 全世界 ACWI", "fee": 0.05775, "p": "world"}, {"name": "SBI・全世界株式インデックス・ファンド", "alias": "雪だるま 全世界", "fee": 0.1022, "p": "world"}, {"name": "楽天・全世界株式インデックス・ファンド", "alias": "楽天VT 全世界", "fee": 0.212, "p": "world"}, {"name": "eMAXIS Slim 米国株式（S&P500）", "alias": "SP500 S&P500 米国", "fee": 0.09372, "p": "sp500"}, {"name": "SBI・S&P500インデックス・ファンド", "alias": "SP500 S&P500", "fee": 0.0938, "p": "sp500"}, {"name": "楽天・S&P500インデックス・ファンド", "alias": "楽天SP500 S&P500", "fee": 0.077, "p": "sp500"}, {"name": "eMAXIS NASDAQ100インデックス", "alias": "NASDAQ100 ナスダック", "fee": 0.2035, "p": "nasdaq"}, {"name": "iFreeNEXT NASDAQ100インデックス", "alias": "NASDAQ100 ナスダック", "fee": 0.495, "p": "nasdaq"}, {"name": "楽天・NASDAQ-100インデックス・ファンド", "alias": "NASDAQ100 ナスダック", "fee": 0.198, "p": "nasdaq"}, {"name": "iFreeNEXT FANG+インデックス", "alias": "FANG ファング", "fee": 0.7755, "p": "fang"}, {"name": "大和 FANG+（分配型）", "alias": "FANG ファング 分配", "fee": 0.7755, "p": "fang"}, {"name": "eMAXIS SOX指数（半導体）", "alias": "SOX 半導体", "fee": 0.44, "p": "sox"}, {"name": "iFreeNEXT インド株インデックス", "alias": "インド", "fee": 0.781, "p": "india"}, {"name": "SBI・iシェアーズ・インド株式", "alias": "インド", "fee": 0.4638, "p": "india"}, {"name": "SBI・SCHD（米国高配当株式）", "alias": "SCHD 高配当 米国", "fee": 0.1227, "p": "schd"}, {"name": "SBI・V・米国高配当株式（VYM）", "alias": "VYM 高配当 米国", "fee": 0.1038, "p": "vym"}, {"name": "インベスコ 世界厳選株式オープン（毎月決算型）", "alias": "インベスコ 毎月分配 世界厳選", "fee": 1.386, "p": "invesco"}, {"name": "インベスコ 世界厳選株式オープン（年1回決算型）", "alias": "インベスコ 世界厳選", "fee": 1.386, "p": "invesco"}, {"name": "次世代通信関連 世界株式戦略ファンド", "alias": "THE 5G 5G 次世代通信", "fee": 1.188, "p": "fiveg"}, {"name": "インベスコ 世界ブロックチェーン株式ファンド", "alias": "世カエル ブロックチェーン", "fee": 0.77, "p": "blockchain"}, {"name": "インベスコ 世界ブロックチェーン株式（予想分配金提示型）", "alias": "世カエル ブロックチェーン 予想分配", "fee": 0.77, "p": "blockchain"}, {"name": "AB・米国成長株投信 Dコース", "alias": "AB 米国成長 アライアンス", "fee": 1.727, "p": "abgrowth"}, {"name": "フィデリティ・米国優良株・ファンド", "alias": "フィデリティ 米国優良", "fee": 1.639, "p": "fidelity"}, {"name": "グローバルAIファンド", "alias": "AI グローバルAI", "fee": 1.925, "p": "ai"}, {"name": "eMAXIS Neo AIテクノロジー", "alias": "AI Neo", "fee": 0.792, "p": "ai"}, {"name": "次世代米国代表株ファンド", "alias": "次世代米国代表", "fee": 1.045, "p": "nextgen"}, {"name": "SBI日本高配当株式（分配）ファンド", "alias": "日本高配当 SBI", "fee": 0.099, "p": "jpdiv"}, {"name": "eMAXIS Slim 国内株式（TOPIX）", "alias": "TOPIX トピックス 日本株", "fee": 0.143, "p": "topix"}, {"name": "eMAXIS Slim 国内株式（日経平均）", "alias": "日経225 日経平均", "fee": 0.143, "p": "nikkei"}, {"name": "ひふみプラス", "alias": "ひふみ 日本株アクティブ", "fee": 1.078, "p": "jpactive"}, {"name": "ニッセイ4資産均等バランス", "alias": "4資産 ニッセイ バランス", "fee": 0.154, "p": "nissei4"}, {"name": "eMAXIS Slim バランス（8資産均等型）", "alias": "8資産 バランス", "fee": 0.143, "p": "eight"}, {"name": "iFree 8資産バランス", "alias": "8資産 バランス", "fee": 0.242, "p": "eight"}, {"name": "eMAXIS Slim 先進国株式インデックス", "alias": "先進国株式", "fee": 0.09889, "p": "developed"}, {"name": "ニッセイ外国株式インデックス", "alias": "外国株式 先進国", "fee": 0.1023, "p": "developed"}, {"name": "たわらノーロード 先進国株式", "alias": "先進国株式 たわら", "fee": 0.09889, "p": "developed"}, {"name": "eMAXIS Slim 新興国株式インデックス", "alias": "新興国株式", "fee": 0.1518, "p": "emerging"}, {"name": "eMAXIS Slim 全世界債券インデックス", "alias": "全世界債券 債券", "fee": 0.154, "p": "bondworld"}, {"name": "eMAXIS Slim 先進国債券インデックス", "alias": "先進国債券 債券", "fee": 0.154, "p": "bondworld"}, {"name": "eMAXIS Slim 国内債券インデックス", "alias": "国内債券 日本債券", "fee": 0.132, "p": "bondjp"}, {"name": "SBI・iシェアーズ・米国総合債券", "alias": "米国債券 債券", "fee": 0.0938, "p": "bondus"}, {"name": "eMAXIS Slim 新興国債券インデックス", "alias": "新興国債券 債券", "fee": 0.187, "p": "bondem"}, {"name": "eMAXIS Slim 国内リートインデックス", "alias": "J-REIT 国内リート 不動産", "fee": 0.187, "p": "jreit"}, {"name": "eMAXIS Slim 先進国リートインデックス", "alias": "先進国リート REIT 不動産", "fee": 0.22, "p": "worldreit"}, {"name": "楽天・全米株式インデックス・ファンド", "alias": "楽天VTI 全米 VTI", "fee": 0.162, "p": "sp500"}, {"name": "SBI・V・全米株式インデックス・ファンド", "alias": "VTI 全米", "fee": 0.0938, "p": "sp500"}, {"name": "eMAXIS 高配当全世界株式（分配型）", "alias": "高配当全世界 eMAXIS", "fee": 0.55, "p": "highdivworld"}, {"name": "Tracers NASDAQ100（毎月分配型）", "alias": "Tracers NASDAQ100 毎月分配", "fee": 0.198, "p": "nasdaq"}, {"name": "WCM 世界成長株厳選ファンド", "alias": "WCM 世界成長", "fee": 1.705, "p": "wcm"}, {"name": "キャピタル世界株式ファンド", "alias": "キャピタル 世界株式", "fee": 1.507, "p": "capital"}, {"name": "セゾン資産形成の達人ファンド", "alias": "セゾン 達人", "fee": 1.35, "p": "saison"}, {"name": "eMAXIS Slim ゴールド", "alias": "ゴールド 金", "fee": 0.495, "p": "gold"}, {"name": "現金・預金", "alias": "現金 預金", "fee": 0, "p": "cash"}, {"name": "債券的資産（社債型種類株式など）", "alias": "94346 社債型 債券的", "fee": 0, "p": "bondlike"}, {"name": "個別株（日本）", "alias": "個別株 日本株", "fee": 0, "p": "stockjp"}, {"name": "個別株（米国）", "alias": "個別株 米国株", "fee": 0, "p": "stockus"}]};
+const PROFILES = DATA.profiles, FUNDS = DATA.funds;
+const COLORS = ["#1b4f9c","#2f8fd0","#35b5a0","#f2b544","#e06c5a","#7a6fd0","#5aa65a","#c65a9e","#8a97a8","#4a5a75","#b08968","#6fc3df"];
+let holdings = JSON.parse(localStorage.getItem("pd_holdings")||"[]");
+let picked = null;
 
-const F=(name,fee,asset,country,currency,sector,top)=>({name,fee,asset,country,currency,sector,top});
-const FUNDS=[
-F("eMAXIS Slim 全世界株式（オルカン）",0.058,{株式:100},{米国:63,日本:5,英国:4,フランス:3,カナダ:3,その他:22},{ドル:63,円:5,ユーロ:8,ポンド:4,その他通貨:20},{情報技術:26,金融:17,一般消費財:11,ヘルスケア:10,資本財:10,その他:26},[["Apple",4.5],["Microsoft",4.2],["NVIDIA",4.0],["Amazon",2.4],["Alphabet",2.2]]),
-F("eMAXIS Slim 米国株式（S&P500）",0.081,{株式:100},{米国:100},{ドル:100},{情報技術:34,金融:14,一般消費財:11,ヘルスケア:10,通信:10,その他:21},[["Apple",7],["Microsoft",6.5],["NVIDIA",6],["Amazon",3.8],["Alphabet",3.5]]),
-F("eMAXIS NASDAQ100インデックス",0.203,{株式:100},{米国:97,その他:3},{ドル:100},{情報技術:55,通信:16,一般消費財:14,ヘルスケア:6,その他:9},[["Apple",9],["Microsoft",8.5],["NVIDIA",8],["Amazon",5.5],["Broadcom",5]]),
-F("インベスコ 世界厳選株式オープン（毎月決算型）",1.903,{株式:97,現金:3},{米国:58,英国:8,フランス:6,スイス:5,日本:4,その他:19},{ドル:58,ユーロ:12,ポンド:8,スイスフラン:5,円:4,その他通貨:13},{情報技術:22,金融:18,ヘルスケア:15,一般消費財:13,生活必需品:10,その他:22},[["Microsoft",4],["Apple",3.5],["Nestlé",2.5],["LVMH",2.2],["Visa",2.2]]),
-F("SBI日本高配当株式ファンド",0.099,{株式:98,現金:2},{日本:100},{円:100},{金融:24,資本財:16,素材:12,情報技術:11,運輸:8,その他:29},[["三菱UFJ",4],["三井住友FG",3.5],["トヨタ",3],["伊藤忠",2.8],["みずほFG",2.6]]),
-F("SBI・SCHD（年4回決算型）",0.123,{株式:100},{米国:100},{ドル:100},{金融:20,ヘルスケア:16,生活必需品:15,資本財:14,エネルギー:12,その他:23},[["Cisco",4.5],["Coca-Cola",4.2],["Chevron",4],["Home Depot",3.8],["PepsiCo",3.6]]),
-F("SBI・V・米国高配当株式（VYM）",0.104,{株式:100},{米国:100},{ドル:100},{金融:22,ヘルスケア:14,資本財:13,生活必需品:12,エネルギー:10,その他:29},[["JPMorgan",3.5],["Broadcom",3.2],["Exxon Mobil",2.8],["Walmart",2.4],["Johnson & Johnson",2.2]]),
-F("ニッセイ4資産均等バランス",0.154,{株式:50,債券:50},{日本:50,米国:30,その他:20},{円:50,ドル:30,ユーロ:10,その他通貨:10},{債券:50,情報技術:13,金融:9,その他:28},[["日本国債",25],["米国債",15],["トヨタ",1.2],["Apple",1.1]]),
-F("eMAXIS Slim 国内株式（TOPIX）",0.143,{株式:100},{日本:100},{円:100},{資本財:18,金融:16,情報技術:14,一般消費財:12,素材:9,その他:31},[["トヨタ",4],["三菱UFJ",2.8],["ソニーG",2.2],["日立",1.8],["三井住友FG",1.7]]),
-F("eMAXIS 高配当全世界株式",0.35,{株式:100},{米国:45,日本:10,英国:8,フランス:5,その他:32},{ドル:45,円:10,ユーロ:12,ポンド:8,その他通貨:25},{金融:24,エネルギー:12,ヘルスケア:12,生活必需品:11,資本財:10,その他:31},[["JPMorgan",2.5],["Exxon Mobil",2.2],["Nestlé",1.8],["Shell",1.7]]),
-F("Tracers NASDAQ100（毎月分配型）",0.198,{株式:100},{米国:97,その他:3},{ドル:100},{情報技術:55,通信:16,一般消費財:14,ヘルスケア:6,その他:9},[["Apple",9],["Microsoft",8.5],["NVIDIA",8],["Amazon",5.5],["Broadcom",5]]),
-F("次世代通信関連 世界株式戦略ファンド（THE 5G）",1.188,{株式:97,現金:3},{米国:70,日本:8,その他:22},{ドル:70,円:8,その他通貨:22},{情報技術:55,通信:25,資本財:10,その他:10},[["NVIDIA",6],["Broadcom",5],["Cisco",4],["Qualcomm",3.5]]),
-F("インベスコ 世界ブロックチェーン株式ファンド（世カエル）",1.55,{株式:98,現金:2},{米国:72,日本:6,カナダ:5,その他:17},{ドル:72,円:6,カナダドル:5,その他通貨:17},{情報技術:45,金融:35,通信:10,その他:10},[["Coinbase",6],["MicroStrategy",5],["Block",4],["NVIDIA",3.5]]),
-F("iFreeNEXT FANG+インデックス",0.775,{株式:100},{米国:100},{ドル:100},{情報技術:60,通信:25,一般消費財:15},[["Apple",10],["Microsoft",10],["NVIDIA",10],["Amazon",10],["Meta",10],["Alphabet",10],["Netflix",10],["Tesla",10],["Broadcom",10],["CrowdStrike",10]]),
-F("eMAXIS Slim 先進国株式インデックス",0.098,{株式:100},{米国:73,英国:5,フランス:4,カナダ:3,その他:15},{ドル:73,ユーロ:9,ポンド:5,その他通貨:13},{情報技術:28,金融:17,一般消費財:11,ヘルスケア:11,その他:33},[["Apple",5.2],["Microsoft",4.8],["NVIDIA",4.6],["Amazon",2.8]]),
-F("eMAXIS Slim 新興国株式インデックス",0.151,{株式:100},{台湾:24,中国:22,インド:19,韓国:13,その他:22},{台湾ドル:24,人民元:22,ルピー:19,ウォン:13,その他通貨:22},{情報技術:30,金融:22,一般消費財:14,通信:10,その他:24},[["TSMC",10],["Tencent",5],["Samsung",4],["Alibaba",3.5]]),
-F("eMAXIS Slim 国内株式（日経225）",0.143,{株式:100},{日本:100},{円:100},{情報技術:28,資本財:20,一般消費財:18,素材:10,その他:24},[["ファーストリテイリング",11],["アドバンテスト",6],["東京エレクトロン",5],["ソフトバンクG",4]]),
-F("楽天・全米株式インデックス（楽天VTI）",0.162,{株式:100},{米国:100},{ドル:100},{情報技術:32,金融:14,一般消費財:11,ヘルスケア:11,その他:32},[["Apple",6.5],["Microsoft",6],["NVIDIA",5.5],["Amazon",3.5]]),
-F("AB・米国成長株投信",1.727,{株式:97,現金:3},{米国:95,その他:5},{ドル:100},{情報技術:45,通信:15,一般消費財:14,ヘルスケア:12,その他:14},[["Microsoft",7],["NVIDIA",6],["Amazon",5],["Alphabet",4.5]]),
-F("フィデリティ・米国優良株・ファンド",1.639,{株式:97,現金:3},{米国:95,その他:5},{ドル:100},{情報技術:35,金融:15,ヘルスケア:13,一般消費財:12,その他:25},[["Apple",6],["Microsoft",5.5],["NVIDIA",5],["JPMorgan",3.5]]),
-F("現金・預金",0,{現金:100},{日本:100},{円:100},{現金:100},[]),
-F("債券的資産（社債型種類株式など）",0,{債券:100},{日本:100},{円:100},{債券:100},[]),
-F("個別株（日本）",0,{株式:100},{日本:100},{円:100},{その他:100},[]),
-F("個別株（米国）",0,{株式:100},{米国:100},{ドル:100},{その他:100},[]),
-];
-let holdings=JSON.parse(localStorage.getItem("pd_holdings")||"[]");
-const $=id=>document.getElementById(id);
 function unlock(){
- if($("pass").value===PASSPHRASE){localStorage.setItem("pd_unlocked","1");$("gate").style.display="none";}
- else $("err").textContent="合言葉が違います。";
+  if(document.getElementById("pass").value===PASSPHRASE){
+    localStorage.setItem("pd_unlocked","1");
+    document.getElementById("gate").style.display="none";
+  }else{
+    document.getElementById("err").textContent="合言葉が違います。";
+  }
 }
-if(localStorage.getItem("pd_unlocked")==="1")$("gate").style.display="none";
-$("pass").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});
+document.getElementById("pass").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});
+if(localStorage.getItem("pd_unlocked")==="1") document.getElementById("gate").style.display="none";
 
-const sel=$("fund");
-FUNDS.forEach((f,i)=>{const o=document.createElement("option");o.value=i;o.textContent=f.name;sel.appendChild(o);});
-const co=document.createElement("option");co.value="custom";co.textContent="自由入力（その他のファンド・資産）";sel.appendChild(co);
-sel.onchange=()=>{$("customBox").style.display=sel.value==="custom"?"block":"none";};
-
+const searchEl=document.getElementById("search"), listEl=document.getElementById("fundList"), pickedEl=document.getElementById("picked");
+function showList(q){
+  q=(q||"").trim().toLowerCase();
+  const hits=FUNDS.filter(f=>!q||f.name.toLowerCase().includes(q)||f.alias.toLowerCase().includes(q));
+  let html=hits.map(f=>'<div onclick="pick(\''+f.name.replace(/'/g,"\\'")+'\')">'+f.name+'<small>信託報酬 年'+f.fee+'%（概算）</small></div>').join("");
+  html+='<div onclick="pickCustom()">＋ リストにないファンドを自由入力<small>資産クラスだけの概算になります</small></div>';
+  listEl.innerHTML=html||'<div>見つかりませんでした</div>';
+  listEl.style.display="block";
+}
+searchEl.addEventListener("focus",()=>showList(searchEl.value));
+searchEl.addEventListener("input",()=>showList(searchEl.value));
+document.addEventListener("click",e=>{if(!listEl.contains(e.target)&&e.target!==searchEl)listEl.style.display="none";});
+function pick(name){
+  picked=FUNDS.find(f=>f.name===name);
+  document.getElementById("customBox").style.display="none";
+  pickedEl.style.display="block";
+  pickedEl.textContent="選択中："+picked.name;
+  searchEl.value=name; listEl.style.display="none";
+  document.getElementById("amount").focus();
+}
+function pickCustom(){
+  picked={custom:true};
+  document.getElementById("customBox").style.display="block";
+  pickedEl.style.display="block"; pickedEl.textContent="選択中：自由入力";
+  listEl.style.display="none";
+}
 function save(){localStorage.setItem("pd_holdings",JSON.stringify(holdings));}
 function addHolding(){
- const amt=parseFloat($("amount").value);
- if(!amt||amt<=0){alert("金額を入れてください");return;}
- if(sel.value==="custom"){
-  const name=$("customName").value.trim()||"自由入力資産";
-  const [country,currency]=$("customCountry").value.split("|");
-  const asset=$("customAsset").value;
-  holdings.push({name,amount:amt,fee:0,asset:{[asset]:100},country:{[country]:100},currency:{[currency]:100},sector:{[asset]:100},top:[],custom:true});
- }else{
-  const f=FUNDS[+sel.value];
-  holdings.push({...f,amount:amt});
- }
- $("amount").value="";save();render();
+  const amt=parseFloat(document.getElementById("amount").value);
+  if(!picked){alert("ファンドを選んでください");return;}
+  if(!amt||amt<=0){alert("金額を入れてください");return;}
+  if(picked.custom){
+    const name=document.getElementById("customName").value.trim()||"自由入力ファンド";
+    holdings.push({name:name,amount:amt,fee:0,p:document.getElementById("customAsset").value});
+  }else{
+    const ex=holdings.find(h=>h.name===picked.name);
+    if(ex) ex.amount+=amt; else holdings.push({name:picked.name,amount:amt,fee:picked.fee,p:picked.p});
+  }
+  save(); render();
+  document.getElementById("amount").value="";
 }
 function delHolding(i){holdings.splice(i,1);save();render();}
-function agg(key,total){
- const m={};
- holdings.forEach(h=>{for(const [k,v] of Object.entries(h[key]||{}))m[k]=(m[k]||0)+h.amount*v/100;});
- return Object.entries(m).map(([k,v])=>[k,v/total*100]).sort((a,b)=>b[1]-a[1]);
+function clearAll(){if(confirm("保有を全部消しますか？")){holdings=[];save();render();}}
+function sample(){
+  holdings=[
+    {name:"eMAXIS Slim 全世界株式（オール・カントリー）",amount:300,fee:0.05775,p:"world"},
+    {name:"インベスコ 世界厳選株式オープン（毎月決算型）",amount:500,fee:1.386,p:"invesco"},
+    {name:"現金・預金",amount:200,fee:0,p:"cash"}
+  ];
+  save(); render();
+  document.getElementById("result").scrollIntoView({behavior:"smooth"});
 }
-function bars(title,data){
- if(!data.length)return "";
- return `<div class="card"><h2>${title}</h2>`+data.map(([k,v])=>
- `<div class="bar-row"><span>${k}</span><div class="bar"><i style="width:${Math.min(v,100)}%"></i></div><span>${v.toFixed(1)}%</span></div>`).join("")+"</div>";
+
+function norm(obj){const t=Object.values(obj).reduce((a,b)=>a+b,0)||1;const o={};for(const k in obj)o[k]=obj[k]/t*100;return o;}
+function aggregate(key){
+  const total=holdings.reduce((a,h)=>a+h.amount,0);
+  const out={};
+  holdings.forEach(h=>{
+    const prof=PROFILES[h.p]; if(!prof)return;
+    const comp=norm(prof[key]);
+    for(const k in comp) out[k]=(out[k]||0)+comp[k]*h.amount/total;
+  });
+  return Object.entries(out).sort((a,b)=>b[1]-a[1]);
 }
-function hhi(data){return data.reduce((s,[,v])=>s+(v/100)**2,0);}
+function fmt(n){return Math.round(n).toLocaleString("ja-JP");}
+function bars(data){
+  return data.slice(0,10).map((d,i)=>'<div class="bar-row"><span>'+d[0]+'</span><div class="bar"><i style="width:'+Math.min(100,d[1])+'%;background:'+COLORS[i%COLORS.length]+'"></i></div><span>'+d[1].toFixed(1)+'%</span></div>').join("");
+}
+function donut(title,data){
+  const R=70,C=2*Math.PI*R; let off=0,segs="";
+  data.forEach((d,i)=>{
+    const len=d[1]/100*C;
+    segs+='<circle cx="90" cy="90" r="'+R+'" fill="none" stroke="'+COLORS[i%COLORS.length]+'" stroke-width="34" stroke-dasharray="'+Math.max(0,len-1.5)+' '+C+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 90 90)"/>';
+    off+=len;
+  });
+  const legend=data.slice(0,8).map((d,i)=>'<div><span><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span>'+d[0]+'</span><b>'+d[1].toFixed(1)+'%</b></div>').join("");
+  return '<div class="donutBox"><h3>'+title+'</h3><svg width="180" height="180" viewBox="0 0 180 180">'+segs+'</svg><div class="legend">'+legend+'</div></div>';
+}
+function subScore(data,idealMax){
+  if(!data.length)return 0;
+  const max=data[0][1];
+  const hhi=data.reduce((a,d)=>a+Math.pow(d[1]/100,2),0);
+  let s=20-Math.max(0,(max-idealMax))*0.35-(hhi-0.1)*22;
+  return Math.max(0,Math.min(20,s));
+}
+
 function render(){
- $("list").innerHTML=holdings.length?holdings.map((h,i)=>
- `<div class="holding"><div><b>${h.name}</b><br><span>${h.amount.toLocaleString()}万円</span></div><button class="del" onclick="delHolding(${i})">削除</button></div>`).join("")
- :"<p class='sub'>まだ保有がありません。上のフォームから追加してください。</p>";
- const total=holdings.reduce((s,h)=>s+h.amount,0);
- $("total").textContent=total?`合計 ${total.toLocaleString()}万円`:"";
- if(!total){$("result").innerHTML="";return;}
- const country=agg("country",total),currency=agg("currency",total),asset=agg("asset",total),sector=agg("sector",total);
- const stocks={};
- holdings.forEach(h=>(h.top||[]).forEach(([n,v])=>stocks[n]=(stocks[n]||0)+h.amount*v/100));
- const topStocks=Object.entries(stocks).map(([k,v])=>[k,v/total*100]).sort((a,b)=>b[1]-a[1]).slice(0,10);
- const fee=holdings.reduce((s,h)=>s+h.amount*(h.fee||0),0)/total;
- const maxFund=Math.max(...holdings.map(h=>h.amount))/total*100;
- const maxStock=topStocks.length?topStocks[0][1]:0;
- // スコア: 国・通貨・資産・銘柄集中・ファンド集中の5項目、各20点
- const sCountry=Math.max(0,20*(1-hhi(country)));
- const sCurrency=Math.max(0,20*(1-hhi(currency)));
- const sAsset=Math.max(0,20*(1-hhi(asset)*0.8));
- const sStock=maxStock<=2?20:maxStock>=15?0:20*(15-maxStock)/13;
- const sFund=maxFund<=25?20:maxFund>=90?0:20*(90-maxFund)/65;
- const score=Math.round(sCountry+sCurrency+sAsset+sStock+sFund);
- const grade=score>=80?"A":score>=65?"B":score>=50?"C":score>=35?"D":"E";
- const equity=(asset.find(([k])=>k==="株式")||[0,0])[1];
- const foreign=100-((currency.find(([k])=>k==="円")||[0,0])[1]);
- const comments=[];
- if(maxFund>50)comments.push(`1つの保有が全体の${maxFund.toFixed(0)}%を占めています。集中度が高めです。`);
- if(equity>85)comments.push("株式が85%を超えています。下落時の値動きが大きくなります。");
- if(equity<25)comments.push("株式が25%未満で、守り重視の配分です。");
- if(foreign>70)comments.push("外貨資産が70%を超えています。円高の影響を受けやすい配分です。");
- if(fee>0.8)comments.push(`信託報酬が年${fee.toFixed(2)}%と高めです。低コストファンドとの比較が有効です。`);
- if(!comments.length)comments.push("大きな偏りは見られません。バランスの取れた配分です。");
- $("result").innerHTML=`
- <div class="card"><h2>分散スコア</h2>
- <div class="row" style="align-items:center"><div class="score">${score}<span style="font-size:18px">点</span></div>
- <div><div class="grade">グレード ${grade}</div><p class="sub">国 ${sCountry.toFixed(0)} / 通貨 ${sCurrency.toFixed(0)} / 資産 ${sAsset.toFixed(0)} / 銘柄集中 ${sStock.toFixed(0)} / ファンド集中 ${sFund.toFixed(0)}（各20点）</p></div></div>
- <p class="sub">${comments.join("<br>")}</p></div>
- ${bars("国別",country)}${bars("通貨別",currency)}${bars("資産別",asset)}${bars("業種別",sector)}
- <div class="card"><h2>個別銘柄 上位（概算）</h2>
- ${topStocks.length?`<table><tr><th>銘柄</th><th>割合</th></tr>${topStocks.map(([k,v])=>`<tr><td>${k}</td><td>${v.toFixed(1)}%</td></tr>`).join("")}</table>`:"<p class='sub'>表示できる銘柄情報がありません。</p>"}
- </div>
- <div class="card"><h2>コストと影響試算</h2>
- <table>
- <tr><td>加重信託報酬</td><td>年 ${fee.toFixed(3)}%</td></tr>
- <tr><td>年間コスト目安</td><td>約 ${Math.round(total*fee/100*10000).toLocaleString()}円</td></tr>
- <tr><td>株価が30%下がった場合</td><td>約 -${Math.round(total*equity/100*0.3).toLocaleString()}万円</td></tr>
- <tr><td>円高が10%進んだ場合</td><td>約 -${Math.round(total*foreign/100*0.1).toLocaleString()}万円</td></tr>
- </table></div>`;
+  const box=document.getElementById("holdings");
+  const total=holdings.reduce((a,h)=>a+h.amount,0);
+  if(!holdings.length){
+    box.innerHTML='<p class="note">まだ保有がありません。上のフォームから追加するか、「サンプルで試す」を押してください。</p>';
+    document.getElementById("result").innerHTML=""; return;
+  }
+  box.innerHTML=holdings.map((h,i)=>'<div class="holding"><b>'+h.name+'</b><span>'+fmt(h.amount)+'万円（'+(h.amount/total*100).toFixed(1)+'%）</span><button class="del" onclick="delHolding('+i+')">削除</button></div>').join("")
+    +'<div class="holding"><b>合計</b><span class="big">'+fmt(total)+'万円</span><span></span></div>';
+
+  const asset=aggregate("asset"),country=aggregate("country"),currency=aggregate("currency"),sector=aggregate("sector");
+  // 個別銘柄
+  const stockMap={};
+  holdings.forEach(h=>{
+    const prof=PROFILES[h.p]; if(!prof)return;
+    prof.stocks.forEach(s=>{stockMap[s[0]]=(stockMap[s[0]]||0)+s[1]*h.amount/total;});
+  });
+  const stocks=Object.entries(stockMap).sort((a,b)=>b[1]-a[1]);
+  const wFee=holdings.reduce((a,h)=>a+h.fee*h.amount,0)/total;
+  const annualCost=total*10000*wFee/100;
+
+  const sAsset=subScore(asset,60),sCountry=subScore(country,55),sCurr=subScore(currency,55),sSector=subScore(sector,30);
+  const topStock=stocks.length?stocks[0][1]:0;
+  const sStock=Math.max(0,Math.min(20,20-Math.max(0,topStock-3)*2.2));
+  const score=Math.round(sAsset+sCountry+sCurr+sSector+sStock);
+  const grade=score>=85?"S":score>=75?"A":score>=65?"B":score>=55?"C":score>=45?"D":"E";
+
+  // シナリオ
+  const eqPct=asset.filter(d=>d[0].includes("株式")).reduce((a,d)=>a+d[1],0);
+  const reitPct=asset.filter(d=>d[0].includes("リート")).reduce((a,d)=>a+d[1],0);
+  const foreignPct=currency.filter(d=>d[0]!=="円").reduce((a,d)=>a+d[1],0);
+  let rateImpact=0;
+  holdings.forEach(h=>{const prof=PROFILES[h.p];if(!prof)return;
+    const bondShare=Object.entries(norm(prof.asset)).filter(d=>d[0].includes("債券")).reduce((a,d)=>a+d[1],0)/100;
+    rateImpact+=h.amount/total*bondShare*(prof.dur||0);});
+  const scen1=-(eqPct*0.30+reitPct*0.20);
+  const scen2=-foreignPct*(1-1/1.1);
+  const scen3=-rateImpact;
+
+  // 重なり
+  let overlapHtml="";
+  const pairs=[];
+  for(let i=0;i<holdings.length;i++)for(let j=i+1;j<holdings.length;j++){
+    const a=PROFILES[holdings[i].p],b=PROFILES[holdings[j].p];
+    if(!a||!b||!a.stocks.length||!b.stocks.length)continue;
+    const bMap={}; b.stocks.forEach(s=>bMap[s[0]]=s[1]);
+    const common=a.stocks.filter(s=>bMap[s[0]]!==undefined);
+    if(!common.length)continue;
+    const ov=common.reduce((acc,s)=>acc+Math.min(s[1],bMap[s[0]]),0);
+    pairs.push({a:holdings[i].name,b:holdings[j].name,ov:ov,common:common.map(s=>s[0])});
+  }
+  pairs.sort((x,y)=>y.ov-x.ov);
+  if(pairs.length){
+    overlapHtml='<h3>ファンド同士の重なり（共通する上位銘柄）</h3>'+pairs.slice(0,5).map(p=>
+      '<div class="comment'+(p.ov>=15?' warn':'')+'"><b>'+p.a+'</b> × <b>'+p.b+'</b><br>上位銘柄の重なり 約'+p.ov.toFixed(1)+'%：'+p.common.slice(0,6).join("、")+(p.ov>=15?'<br>重なりが大きい組み合わせです。分散効果は見た目より小さくなります。':'')+'</div>').join("");
+  }
+
+  // コメント
+  const comments=[];
+  if(country.length&&country[0][1]>=60)comments.push({w:1,t:"国別では"+country[0][0]+"が"+country[0][1].toFixed(0)+"%と集中しています。その国の景気・株価の影響を強く受けます。"});
+  else if(country.length)comments.push({t:"国別は最大でも"+country[0][0]+" "+country[0][1].toFixed(0)+"%で、比較的分散されています。"});
+  if(foreignPct>=70)comments.push({w:1,t:"外貨建てが"+foreignPct.toFixed(0)+"%です。円高になると円換算の評価額が下がります（円高10%で約"+Math.abs(scen2).toFixed(1)+"%）。"});
+  if(eqPct>=85)comments.push({w:1,t:"株式が"+eqPct.toFixed(0)+"%と高めです。株価-30%の場面では全体で約"+Math.abs(scen1).toFixed(0)+"%の下落を想定しておきましょう。"});
+  const cashPct=(asset.find(d=>d[0]==="現金等")||[0,0])[1];
+  if(cashPct>=30)comments.push({t:"現金が"+cashPct.toFixed(0)+"%と厚めです。下落時の買い増し余力がある一方、インフレで目減りする分も意識しましょう。"});
+  if(wFee>=0.8)comments.push({w:1,t:"加重信託報酬は年"+wFee.toFixed(2)+"%と高めです。長期ではコスト差がリターンを圧迫します。"});
+  else comments.push({t:"加重信託報酬は年"+wFee.toFixed(2)+"%で、低コストに抑えられています。"});
+  if(topStock>=5)comments.push({w:1,t:"最大の個別銘柄は"+stocks[0][0]+"で全体の"+topStock.toFixed(1)+"%です。1社の決算で全体が動く水準です。"});
+  const bondPct=asset.filter(d=>d[0].includes("債券")).reduce((a,d)=>a+d[1],0);
+  if(bondPct<10&&eqPct>60)comments.push({t:"債券が"+bondPct.toFixed(0)+"%と少なめです。株価下落時のクッションは現金が担う形になっています。"});
+
+  const shareText="【ポートフォリオ診断】\n合計 "+fmt(total)+"万円／分散スコア "+score+"点（"+grade+"）\n国別トップ："+(country[0]?country[0][0]+" "+country[0][1].toFixed(1)+"%":"-")+"\n外貨建て "+foreignPct.toFixed(1)+"%／加重信託報酬 年"+wFee.toFixed(2)+"%\n#投信予想ラボ #ポートフォリオ診断";
+  window._shareText=shareText;
+
+  document.getElementById("result").innerHTML=
+  '<div class="card"><h2>3. 診断結果</h2>'
+  +'<div class="scoreWrap"><div><div class="score">'+score+'<span style="font-size:24px">点</span></div><div class="grade">グレード '+grade+'</div></div>'
+  +'<table style="flex:1;min-width:230px">'
+  +'<tr><td>資産クラスの分散</td><td>'+sAsset.toFixed(0)+' / 20</td></tr>'
+  +'<tr><td>国の分散</td><td>'+sCountry.toFixed(0)+' / 20</td></tr>'
+  +'<tr><td>通貨の分散</td><td>'+sCurr.toFixed(0)+' / 20</td></tr>'
+  +'<tr><td>業種の分散</td><td>'+sSector.toFixed(0)+' / 20</td></tr>'
+  +'<tr><td>個別銘柄の分散</td><td>'+sStock.toFixed(0)+' / 20</td></tr></table></div>'
+  +'<div class="donuts">'+donut("資産クラス別",asset)+donut("国別",country)+'</div>'
+  +'<h3>通貨別</h3>'+bars(currency)
+  +'<h3>業種別</h3>'+bars(sector)
+  +'<h3>個別銘柄 上位10（ファンド経由の実質保有）</h3>'
+  +(stocks.length?'<table><tr><th>銘柄</th><th>全体に占める割合</th></tr>'+stocks.slice(0,10).map(s=>'<tr><td>'+s[0]+'</td><td>'+s[1].toFixed(2)+'%</td></tr>').join("")+'</table>':'<p class="note">個別銘柄データのあるファンドがありません。</p>')
+  +overlapHtml
+  +'<h3>コスト</h3><table><tr><td>加重信託報酬</td><td>年 '+wFee.toFixed(3)+'%</td></tr>'
+  +'<tr><td>年間コスト概算</td><td>約 '+fmt(annualCost)+'円</td></tr></table>'
+  +'<h3>もしもの影響（概算）</h3><div class="scen">'
+  +'<div><span>株価 -30%</span><b>'+scen1.toFixed(1)+'%</b><span>約 '+fmt(total*10000*scen1/100)+'円</span></div>'
+  +'<div><span>円高 +10%</span><b>'+scen2.toFixed(1)+'%</b><span>約 '+fmt(total*10000*scen2/100)+'円</span></div>'
+  +'<div><span>金利 +1%</span><b>'+scen3.toFixed(1)+'%</b><span>約 '+fmt(total*10000*scen3/100)+'円</span></div></div>'
+  +'<h3>気づき</h3>'+comments.map(c=>'<div class="comment'+(c.w?' warn':'')+'">'+c.t+'</div>').join("")
+  +'<div style="height:10px"></div><button class="sub2" onclick="copyShare()">結果をコピーしてシェア</button>'
+  +'<p class="note">構成は2026年11月末〜12月時点の公開情報にもとづく概算です。</p>'
+  +'</div>';
+}
+function copyShare(){
+  const t=window._shareText||"";
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(()=>alert("コピーしました。Xなどに貼り付けてください。"));
+  }else{
+    const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);
+    ta.select();document.execCommand("copy");ta.remove();
+    alert("コピーしました。Xなどに貼り付けてください。");
+  }
 }
 render();
 </script>
