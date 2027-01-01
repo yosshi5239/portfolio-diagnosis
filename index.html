@@ -132,7 +132,7 @@ footer{text-align:center;color:#72839c;font-size:12px;padding:10px}
 
 <div class="card">
 <h2>任意：年代と目的</h2>
-<p class="note">両方選ぶと、年代・目的に応じた資産割合の目安と現在の割合を比較でき、プロのアドバイスにも反映されます。選ばなくても診断できます。</p>
+<p class="note">両方選ぶと、年代・目的に応じた資産割合の目安と現在の割合を比較でき、プロの視点アドバイスにも反映されます。選ばなくても診断できます。</p>
 <div class="row">
 <div><label>年代</label>
 <select id="ageSel" onchange="saveProfile()">
@@ -455,7 +455,7 @@ function allocationGuideHtml(asset,total,age,purpose){
     +'<p class="note">※債券的資産は債券に、リート・金などはその他に含めています。現金の目安は投資ポートフォリオ内の割合で、生活防衛資金や近い支出用の現金は別枠で確保する前提です。目安は一般的な配分例であり、収入・年金・住宅計画などで適正な割合は変わります。</p></div>';
 }
 
-// 診断数値からルールベースで「プロのアドバイス」を生成する
+// 診断数値からルールベースで「プロの視点アドバイス」を生成する
 function buildAdvice(c){
   const total=c.total,score=c.score,grade=c.grade;
   const eq=c.eqPct,bond=c.bondPct,cash=c.cashPct,foreign=c.foreignPct;
@@ -656,12 +656,12 @@ function render(){
   const age=document.getElementById("ageSel").value,purpose=document.getElementById("purposeSel").value;
   const allocationHtml=allocationGuideHtml(asset,total,age,purpose);
   const advice=buildAdvice({total:total,score:score,grade:grade,asset:asset,country:country,currency:currency,sector:sector,stocks:stocks,topStock:topStock,wFee:wFee,annualCost:annualCost,eqPct:eqPct,bondPct:bondPct,cashPct:cashPct,foreignPct:foreignPct,scen1:scen1,scen2:scen2,scen3:scen3,pairs:pairs,holdings:holdings,age:age,purpose:purpose});
-  const adviceHtml='<div class="advice"><p class="adviceTitle">プロのアドバイス</p>'
+  const adviceHtml='<div class="advice"><p class="adviceTitle">プロの視点アドバイス</p>'
   +'<h3>総評</h3><p>'+advice.summary+'</p>'
   +'<h3>良い点</h3><ul class="good">'+advice.goods.map(g=>'<li>'+g+'</li>').join("")+'</ul>'
   +'<h3>気になる点</h3><ol class="concern">'+advice.concerns.map(g=>'<li>'+g+'</li>').join("")+'</ol>'
   +'<h3>次の一手</h3><ol class="action">'+advice.actions.map(g=>'<li>'+g+'</li>').join("")+'</ol>'
-  +'<p class="note">※このアドバイスは診断数値にもとづく一般的な目安で、投資助言ではありません。売買の判断はご自身の責任で行ってください。</p></div>';
+  +'<p class="note">※このアドバイスは診断数値にもとづく一般的な目安で、診断数値をもとに自動生成した参考情報で、投資助言ではありません。売買の判断はご自身の責任で行ってください。</p></div>';
 
   const shareText="【ポートフォリオ診断】\n合計 "+fmt(total)+"万円／分散スコア "+score+"点（"+grade+"）\n"+advice.summaryLine+"\n国別トップ："+(country[0]?country[0][0]+" "+country[0][1].toFixed(1)+"%":"-")+"\n外貨建て "+foreignPct.toFixed(1)+"%／加重信託報酬 年"+wFee.toFixed(2)+"%\n#投信予想ラボ #ポートフォリオ診断";
   window._shareText=shareText;
