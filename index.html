@@ -247,6 +247,14 @@ function addHolding(){
   }
   save(); render();
   document.getElementById("amount").value="";
+  searchEl.value="";
+  document.getElementById("customName").value="";
+  document.getElementById("customBox").style.display="none";
+  picked=null;
+  pickedEl.style.display="none";
+  pickedEl.textContent="";
+  listEl.style.display="none";
+  searchEl.focus();
 }
 function delHolding(i){holdings.splice(i,1);save();render();}
 function clearAll(){if(confirm("保有を全部消しますか？")){holdings=[];save();render();}}
